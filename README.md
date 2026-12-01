@@ -2,8 +2,8 @@
 
 학원 수업을 학생의 복습 습관으로 이어주는 학원용 AI 학습코치. AI 혁명 11팀(휘성·희찬·문기·건호)
 
-- 무엇을 만드나: **이음 기능 명세서** (팀 구글독스)
-- 어떻게 만드나: **이음 아키텍처·통일 명세서** (팀 구글독스)
+- 무엇을 만드나: [`docs/feature-spec.md`](./docs/feature-spec.md) — 이음 기능 명세서
+- 어떻게 만드나: [`docs/architecture-spec.md`](./docs/architecture-spec.md) — 이음 아키텍처·통일 명세서
 - AI로 코딩할 때 규칙: [`CLAUDE.md`](./CLAUDE.md) — Claude Code는 이 파일을 자동으로 읽습니다
 
 지금은 **뼈대 단계**입니다. 화면 11종은 빈 페이지, 서버 API 12개는 "아직 만들지 않음"을 돌려주는 빈 틀이고, DB 테이블·권한 SQL과 공통 함수가 준비되어 있습니다.
@@ -54,11 +54,11 @@ npm run dev
 | 폴더 | 담당 | 하는 일 |
 | --- | --- | --- |
 | `app/(auth)`, `app/teacher`, `app/student`, `app/parent`, `components/` | 희찬 | 화면 |
-| `app/api/`, `lib/api/`, `lib/supabase/`, `lib/utils/`, `proxy.ts`, `vercel.json` | 휘성 | 서버 API, 예약 작업, 공통 설정 |
+| `app/api/`, `lib/api/`, `lib/supabase/`, `lib/utils/`, `proxy.ts`, `vercel.json`, `docs/` | 휘성 | 서버 API, 예약 작업, 공통 설정, 명세서 |
 | `lib/ai/` | 문기 | AI 프롬프트와 AI 함수 |
 | `lib/db/`, `types/`, `supabase/`, `scripts/` | 건호 | DB, 조회·저장 함수, 가짜 데이터 |
 
-각 파일 맨 위 주석에 담당자와 할 일(`TODO(이름)`)이 적혀 있습니다. 자세한 설명은 아키텍처 명세서 4장 "폴더별 역할"을 봅니다.
+각 파일 맨 위 주석에 담당자와 할 일(`TODO(이름)`)이 적혀 있습니다. 자세한 설명은 [아키텍처 명세서](./docs/architecture-spec.md) 4장 "폴더별 역할"을 봅니다.
 
 ## 4. 작업 흐름
 

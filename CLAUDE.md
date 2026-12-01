@@ -2,7 +2,9 @@
 
 학원 수업을 학생의 복습 습관으로 이어주는 학원용 AI 학습코치 웹앱입니다. 4명이 각자 바이브 코딩을 하므로, **이 파일의 규칙을 벗어나는 코드는 만들지 않습니다.** 규칙과 다른 작업이 필요하면 코드를 고치기 전에 멈추고 사용자에게 먼저 물어봅니다.
 
-기준 문서(팀 구글독스): **이음 기능 명세서**(무엇을 만드나), **이음 아키텍처·통일 명세서**(어떻게 만드나). 이 파일은 그 요약입니다.
+기준 문서: [`docs/feature-spec.md`](docs/feature-spec.md)(기능 명세서, 무엇을 만드나), [`docs/architecture-spec.md`](docs/architecture-spec.md)(아키텍처·통일 명세서, 어떻게 만드나). 이 파일은 그 요약입니다.
+
+**작업 전에 원본의 해당 부분을 먼저 읽습니다.** 기능을 만들 때는 `docs/feature-spec.md`에서 그 기능 ID(예: `S3-05`)가 있는 화면 절을, 테이블·API·권한·AI·시간 규칙이 걸리면 `docs/architecture-spec.md`에서 해당 장(6 DB, 7 RLS, 8 API, 9 AI, 10 시간)을 읽습니다. 이 파일과 원본이 다르면 코드를 고치지 말고 사용자에게 알립니다.
 
 @AGENTS.md
 
@@ -18,12 +20,12 @@
 | 폴더·파일 | 담당 | 하는 일 |
 | --- | --- | --- |
 | `app/(auth)`, `app/teacher`, `app/student`, `app/parent`, `components/` | 희찬 | 화면 |
-| `app/api/`, `lib/api/`, `lib/supabase/`, `lib/utils/`, `proxy.ts`, `vercel.json` | 휘성 | 서버 API, 예약 작업, 공통 설정 |
+| `app/api/`, `lib/api/`, `lib/supabase/`, `lib/utils/`, `proxy.ts`, `vercel.json`, `docs/` | 휘성 | 서버 API, 예약 작업, 공통 설정, 명세서 |
 | `lib/ai/` | 문기 | AI 프롬프트와 AI 함수 |
 | `lib/db/`, `types/`, `supabase/`, `scripts/` | 건호 | DB 테이블·권한·조회 함수·가짜 데이터 |
 
 - 사용자가 자기 담당이 아닌 폴더를 고치라고 하면, 고치지 말고 "담당자에게 요청할 내용"을 정리해 줍니다.
-- 공통 파일(`types/`, `lib/supabase/`, `proxy.ts`, `CLAUDE.md`, `package.json`)을 바꾸는 PR은 휘성이 확인합니다.
+- 공통 파일(`types/`, `lib/supabase/`, `proxy.ts`, `CLAUDE.md`, `docs/`, `package.json`)을 바꾸는 PR은 휘성이 확인합니다.
 
 ## 3. 화면 코드와 주소
 
