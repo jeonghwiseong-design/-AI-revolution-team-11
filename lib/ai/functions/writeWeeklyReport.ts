@@ -3,15 +3,20 @@
 
 import "server-only";
 import type { WeeklyReportInput, WeeklyReportOutput } from "@/lib/ai/types";
-import { isMockMode } from "@/lib/ai/config";
+import { AI_MODELS, isMockMode } from "@/lib/ai/config";
 import { mock } from "@/lib/ai/mock";
+import { INSTRUCTIONS, MAX_TOKENS } from "@/lib/ai/prompts";
+import { validate } from "@/lib/ai/validate";
+import { generateJson } from "@/lib/ai/callModel";
 
 export async function writeWeeklyReport(input: WeeklyReportInput): Promise<WeeklyReportOutput> {
   if (isMockMode) return mock.writeWeeklyReport(input);
 
-  // TODO(문기): 실제 AI 호출
-  // 1. lib/ai/rules.ts의 COMMON_RULES + 이 기능의 지시문으로 프롬프트 만들기
-  // 2. AI_MODELS.analysis 모델 호출 (키: process.env.AI_API_KEY)
-  // 3. JSON으로 답하게 하고 WeeklyReportOutput 모양인지 검사. 틀리면 한 번 다시 요청, 그래도 틀리면 오류
-  throw new Error("AI-07 writeWeeklyReport: 아직 만들지 않았어요 (AI_MOCK=true로 가짜 답을 쓸 수 있어요)");
+  return generateJson<WeeklyReportOutput>({
+    model: AI_MODELS.analysis,
+    instruction: INSTRUCTIONS.writeWeeklyReport,
+    input,
+    maxTokens: MAX_TOKENS.writeWeeklyReport,
+    validate: validate.writeWeeklyReport,
+  });
 }
