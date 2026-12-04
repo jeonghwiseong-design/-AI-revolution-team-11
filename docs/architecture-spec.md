@@ -410,7 +410,7 @@ weekly_reports — 학부모 주간 리포트(P2). 만든 뒤에는 바뀌지 �
 | 서버만 쓰는 값 | 학생이 review_sessions를 추가할 때 summary·stuck_concepts·ended_at은 빈 값, problems를 추가할 때 hints_used = 0·solution_viewed = false로 트리거가 강제. 학생은 이 두 테이블을 수정할 수 없고, 이 값들은 서버 API만 바꿈 |
 | 시각 값 | created_at과 updated_at은 DB가 저장 순간의 시각으로 채움. 화면이 보낸 값은 트리거가 덮어씀 (리포트 기간 판단에 쓰기 때문) |
 
-같은 선생님의 다른 반과 수업 시간이 겹치는지는 여러 행을 비교해야 하므로 DB 제약이 아니라 `POST /api/classes`가 검사합니다.
+같은 선생님의 다른 반과 수업 시간이 겹치는지는 여러 행을 비교해야 하므로 DB 제약이 아니라 `POST /api/classes`가 검사합니다. 같은 요일에서 [시작, 끝) 구간이 겹치면 겹침이고, 한 반의 끝나는 시각과 다른 반의 시작 시각이 같은 것은 겹침이 아닙니다. 반 이름 길이(1\~20자)와 시간표 개수(1\~7개)도 이 API가 검사합니다.
 
 ### DB 함수 (건호)
 
@@ -465,7 +465,7 @@ RLS는 "누가 어떤 행을 읽고 쓸 수 있는지"를 DB가 직접 검사하
 
 | 주소 | 기능 ID | 하는 일 | 보내는 값 | 돌려받는 값 |
 | --- | --- | --- | --- | --- |
-| POST /api/classes | T3-01, COM-03 | 반·시간표 저장, 초대 코드 생성. 요일 중복, 시작이 끝보다 늦음, 같은 선생님 다른 반과 시간 겹침이면 INVALID_INPUT | name, schedules[{weekday, start_time, end_time}] | class_id, invite_code |
+| POST /api/classes | T3-01, COM-03 | 반·시간표 저장, 초대 코드 생성(`generate_code()`, 이미 있는 코드면 다시 만듦). 반 이름이 비었거나 20자 초과, 시간표 0개 또는 7개 초과, 시각이 HH:MM 형식이 아님, 요일 중복, 시작이 끝보다 늦음, 같은 선생님 다른 반과 시간 겹침(6장)이면 INVALID_INPUT. 시간표 저장이 실패하면 방금 만든 반을 지우고 SERVER_ERROR | name, schedules[{weekday, start_time, end_time}] | class_id, invite_code |
 | GET /api/classes/check | COM-01, COM-04 | 학생 가입 전에 초대 코드가 있는지 확인. 없으면 INVALID_CODE를 돌려주고 화면은 가입을 진행하지 않음. 로그인 없이 호출. 반 참여 자체는 가입 트리거가 함(6장) | invite_code | class_name |
 | POST /api/parent-links | COM-05, P1-01 | 연결 코드로 자녀 연결. 이미 연결된 코드이거나 이미 자녀가 있는 학부모면 ALREADY_LINKED | link_code | student_id, student_name |
 | POST /api/consents | S1-01·02, P1-02·03 | 동의 저장 | student_id, items[{type, agreed}] | unlocked (학생 잠금 해제 여부) |
@@ -724,3 +724,4 @@ main 브랜치는 항상 실행되는 상태로 유지합니다. 작업은 기�
 | 2026.11.24 | 초안 |
 | 2026.12.04 (최종본) | Next.js 16 이름에 맞춰 middleware.ts를 proxy.ts로 표기, 폴더 구조에 lib/api·scripts·docs 추가, DB 함수 get_my_access 추가, 명세서와 코드를 함께 고치는 규칙(12장) 추가 |
 | 2026.12.04 | 기능 명세서 검토 반영본에 맞춰 수정. 가입: 학생 반 참여를 가입 트리거로 옮겨 /api/classes/join 삭제(서버 API 11개), NO_RECORD 삭제. 일관성: 잠금·쓰기 조건을 DB 함수 is_student_unlocked·student_can_write 하나로 통일, lessons 시각 값을 트리거가 계산, 서버만 쓰는 값과 시각 값을 트리거로 강제, 기록 보기용 getLessonHistory 추가. 담당: middleware.ts와 예약 작업 실행 설정을 휘성에서 문기로 옮김. 예약 실행: Vercel Cron을 Supabase pg_cron으로 바꾸고 vercel.json 삭제, supabase/cron.sql 추가, 작업 이름을 /api/cron/insights(10분마다)와 /api/cron/weekly(일요일 21:00\~)로 변경. AI: Claude로 확정(ANTHROPIC_API_KEY, config.ts에 과목·학년 상수), AI-01 선택지 모양 확정, AI 입력에 수업 기록 전체 추가. DB: classes.grade 삭제, lessons에 reflect_deadline·insight_at 추가와 homework_due 자동 계산, teacher_comments 테이블 추가(15개), class_insights는 AI 결과만 저장, weekly_reports에 기간·코멘트 복사본·활동 여부 추가, parent_links 1:1, 회고·계획 값 제약 수정, DB 함수 목록 추가. 권한: 회고 마감 뒤 쓰기 금지, 선생님은 DB 함수로 계획·회고 내용 확인. API: ALREADY_LINKED 추가, 복습 끝내기 조건 추가. 화면: 기록 보기(history) 경로, 화면 공통 규칙, 학생 진행 상태 계산, middleware 이동 규칙 추가. 배포: 11장에 배포 절차(순서·담당·시점) 추가 |
+| 2026.12.04 (T3-01) | POST /api/classes 기준 추가: 반 이름 1\~20자, 시간표 1\~7개, 시각 HH:MM, 시간 겹침은 같은 요일 [시작, 끝) 기준(맞닿으면 겹침 아님), 시간표 저장 실패 시 만든 반을 지우고 SERVER_ERROR |
