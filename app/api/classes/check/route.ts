@@ -4,15 +4,20 @@
 // 돌려받는 값: { class_name }
 // 반 참여 자체는 가입 트리거가 함: 가입 화면이 signUp({ options: { data: { role, name, invite_code } } })로 보냄 (명세서 6장)
 
-import { fail, notImplemented } from "@/lib/api/response";
+import { fail, ok } from "@/lib/api/response";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export async function GET(request: Request) {
-  const inviteCode = new URL(request.url).searchParams.get("invite_code");
+  // 가입 트리거와 같은 방식으로 앞뒤 공백을 빼고 대문자로 바꿔 비교 (upper(trim(invite_code)))
+  const inviteCode = new URL(request.url).searchParams.get("invite_code")?.trim().toUpperCase();
   if (!inviteCode) return fail("INVALID_INPUT", "초대 코드를 입력해 주세요");
 
-  // TODO(휘성):
-  // 1. 관리자 접속(createAdminClient)으로 classes에서 invite_code 찾기
-  // 2. 없으면 fail("INVALID_CODE", "없는 초대 코드예요")
-  // 3. 있으면 ok({ class_name })
-  return notImplemented("COM-01, COM-04");
+  // 로그인 없이 부르므로 RLS를 건너뛰는 관리자 접속으로 찾고, 반 이름만 돌려줌
+  const supabase = createAdminClient();
+  const { data, error } = await supabase.from("classes").select("name").eq("invite_code", inviteCode).maybeSingle();
+
+  if (error) return fail("SERVER_ERROR", "잠시 후 다시 시도해 주세요");
+  if (!data) return fail("INVALID_CODE", "없는 초대 코드예요");
+
+  return ok({ class_name: data.name as string });
 }
