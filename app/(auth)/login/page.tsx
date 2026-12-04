@@ -12,7 +12,7 @@ export default function Page() {
       title="로그인"
       features={[
         "이메일 + 비밀번호 로그인",
-        "로그인 후 역할별 홈으로 이동 (COM-02, proxy.ts가 처리)",
+        "로그인 직후 / 로 보내면 proxy.ts가 역할·동의 상태에 맞는 화면으로 보냄 (COM-02, 명세서 10장 이동 규칙)",
       ]}
     />
   );

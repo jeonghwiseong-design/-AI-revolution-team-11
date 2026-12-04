@@ -1,6 +1,16 @@
-// 선생님 화면용 함수 (T0~T3). 담당: 건호 / 부르는 사람: 희찬
+// 선생님 화면용 함수 (T0~T3). 담당: 건호 / 부르는 사람: 희찬 (명세서 8장 lib/db)
 
-import type { Class, ClassInsight, ClassSchedule, DateString, Lesson, Profile } from "@/types/database";
+import type {
+  Class,
+  ClassInsight,
+  ClassSchedule,
+  DateString,
+  Lesson,
+  LessonOverview,
+  Profile,
+  StudentLessonDetail,
+  TeacherComment,
+} from "@/types/database";
 import { todo } from "@/lib/db/_todo";
 
 export interface TeacherCalendarItem {
@@ -13,7 +23,7 @@ export interface TeacherCalendarItem {
   ended: boolean;
   /** 기록했으면 lessons.id, 기록 전이면 null */
   lesson_id: string | null;
-  /** 반 학습 현황(class_insights)이 만들어졌는지 */
+  /** 반 현황(class_insights 행)이 있는지. T0-03 '반 학습 현황' 버튼은 이 값이 true일 때만 켜짐 */
   has_insight: boolean;
 }
 
@@ -27,27 +37,45 @@ export async function getLessonRecord(classId: string, date: DateString): Promis
   return todo("getLessonRecord", { classId, date });
 }
 
+/** T1 입력값. 시각 값(시작·끝·숙제 마감·회고 마감·현황 시각)은 보내지 않음: DB 트리거가 계산 */
 export interface LessonRecordInput {
+  /** 필수, 최대 40자 */
   topic: string;
-  /** 최대 300자 */
-  content: string;
-  /** 1~3개 */
+  /** 최대 300자, 비워도 됨 */
+  content: string | null;
+  /** 1~3개, 태그마다 최대 20자 */
   points: string[];
-  /** '숙제 없음'이면 둘 다 null */
+  /** 교재명·쪽수. '숙제 없음'이면 null */
   homework: string | null;
-  homework_due: DateString | null;
 }
 
-/** T1 수업 기록 저장. 처음이면 lessons 행을 만들고(시작·끝 시각은 시간표에서 계산), 있으면 수정 */
+/** T1 수업 기록 저장. 처음이면 lessons 행을 만들고, 있으면 수정 (T1-05) */
 export async function saveLessonRecord(classId: string, date: DateString, record: LessonRecordInput): Promise<Lesson> {
   return todo("saveLessonRecord", { classId, date, record });
 }
 
-/** T2 반 학습 현황. 아직 만들어지지 않았으면 null. student_names: 학생 id → 이름 */
-export async function getInsight(
-  lessonId: string,
-): Promise<(ClassInsight & { student_names: Record<string, string> }) | null> {
+export interface InsightView {
+  /** AI-06 결과 (T2-02·04). has_activity가 false면 '아직 학생 기록이 없어요' */
+  insight: ClassInsight | null;
+  /** T2-01·03: DB 함수 get_lesson_overview 결과 (대상 학생만, 화면을 열 때 계산) */
+  overview: LessonOverview;
+  /** T2-05 학생별 코멘트: 학생 id → 코멘트 */
+  comments: Record<string, TeacherComment>;
+}
+
+/** T2 반 학습 현황 */
+export async function getInsight(lessonId: string): Promise<InsightView> {
   return todo("getInsight", { lessonId });
+}
+
+/** T2-03 학생 팝업: 그 학생의 계획과 회고 내용 (DB 함수 get_student_lesson_detail). 대화 원문은 없음 */
+export async function getStudentLessonDetail(lessonId: string, studentId: string): Promise<StudentLessonDetail> {
+  return todo("getStudentLessonDetail", { lessonId, studentId });
+}
+
+/** T2-05 선생님 코멘트 저장·수정 (1~300자). 학생·수업마다 1개 */
+export async function saveTeacherComment(lessonId: string, studentId: string, comment: string): Promise<TeacherComment> {
+  return todo("saveTeacherComment", { lessonId, studentId, comment });
 }
 
 /** T3 내 반 목록, 시간표, 초대 코드 */

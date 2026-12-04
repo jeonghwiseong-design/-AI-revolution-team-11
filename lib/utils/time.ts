@@ -28,7 +28,7 @@ export function weekdayOf(day: DateString): number {
   return new Date(`${day}T00:00:00Z`).getUTCDay();
 }
 
-/** 그 날짜가 속한 주의 월요일 (weekly_reports.week_start) */
+/** 그 날짜가 속한 주의 월요일 */
 export function weekStartOf(day: DateString): DateString {
   const w = weekdayOf(day);
   return addDays(day, w === 0 ? -6 : 1 - w);
@@ -92,4 +92,62 @@ export function lessonsFromSchedules(
 /** 수업이 끝났는지 */
 export function hasEnded(endsAt: Date | string, now: Date = new Date()): boolean {
   return new Date(endsAt).getTime() <= now.getTime();
+}
+
+/** 수업 1회의 마감·현황 시각 (명세서 10장) */
+export interface LessonTimes {
+  /** 같은 반 시간표에서 바로 다음 수업 날 (= 숙제 마감일) */
+  next_lesson_date: DateString;
+  /** 회고 마감: 다음 수업 전날 21:30. 연속 요일이면 다음 수업 시작 3시간 30분 전 */
+  reflect_deadline: Date;
+  /** 반 현황 생성: 다음 수업 전날 22:00. 연속 요일이면 다음 수업 시작 3시간 전 */
+  insight_at: Date;
+}
+
+/**
+ * 수업 1회의 마감·현황 시각을 계산합니다. lessons 행이 없는(기록 전) 수업의 '마감' 판단에 씁니다.
+ * DB 함수 lesson_times()와 결과가 같아야 합니다. 규칙을 바꾸면 두 곳을 같이 고칩니다.
+ */
+export function getLessonTimes(
+  schedules: Pick<ClassSchedule, "weekday" | "start_time">[],
+  lessonDate: DateString,
+): LessonTimes {
+  for (let i = 1; i <= 7; i++) {
+    const day = addDays(lessonDate, i);
+    const next = schedules.find((s) => s.weekday === weekdayOf(day));
+    if (!next) continue;
+    const nextStart = kstDateTime(day, next.start_time);
+    const eve = addDays(day, -1);
+    if (eve === lessonDate) {
+      return {
+        next_lesson_date: day,
+        reflect_deadline: new Date(nextStart.getTime() - 3.5 * 60 * 60 * 1000),
+        insight_at: new Date(nextStart.getTime() - 3 * 60 * 60 * 1000),
+      };
+    }
+    return {
+      next_lesson_date: day,
+      reflect_deadline: kstDateTime(eve, "21:30"),
+      insight_at: kstDateTime(eve, "22:00"),
+    };
+  }
+  throw new Error("시간표가 비어 있어요");
+}
+
+/** 계획 기간 (S2-03): 계획을 세우는 날 ~ 다음 수업 전날. 전날이 지났으면 그날 하루 */
+export function getPlanPeriod(homeworkDue: DateString, today: DateString = todayKst()): { from: DateString; to: DateString } {
+  const eve = addDays(homeworkDue, -1);
+  return { from: today, to: eve > today ? eve : today };
+}
+
+/** 리포트 기간 (P2·AI-07): 지난주 일요일 21:00 ~ 이번 주 일요일 21:00. now가 속한 기간의 '끝난 직전 기간'을 돌려줌 */
+export function getLastReportPeriod(now: Date = new Date()): { week_start: DateString; start: Date; end: Date } {
+  const today = toKstDate(now);
+  let sunday = addDays(today, -weekdayOf(today));
+  if (kstDateTime(sunday, "21:00").getTime() > now.getTime()) sunday = addDays(sunday, -7);
+  return {
+    week_start: addDays(sunday, -6),
+    start: kstDateTime(addDays(sunday, -7), "21:00"),
+    end: kstDateTime(sunday, "21:00"),
+  };
 }
