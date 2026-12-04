@@ -11,7 +11,7 @@ export default function Page() {
       code="T3"
       title="반 관리"
       features={[
-        "T3-01 상단 '반 만들기' 버튼: 반 이름·학년, 수업 요일·시간 → POST /api/classes",
+        "T3-01 상단 '반 만들기' 버튼: 반 이름, 수업 요일·시간 → POST /api/classes (학년은 고2 고정이라 입력 없음)",
         "T3-02 반 목록과 초대 코드(복사 버튼)",
         "T3-03 반을 누르면 학생 목록",
       ]}

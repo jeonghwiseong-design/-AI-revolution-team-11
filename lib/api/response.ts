@@ -8,11 +8,11 @@ import { NextResponse } from "next/server";
 export const ERROR_STATUS = {
   UNAUTHORIZED: 401, // 로그인 안 됨
   FORBIDDEN: 403, // 역할이나 소속이 맞지 않음
-  LOCKED: 403, // 학부모 동의 전이거나 수업이 아직 안 끝남
+  LOCKED: 403, // 학부모 동의 전, 수업이 아직 안 끝남, 회고 마감이 지남, 계획 전, 이미 끝낸 복습 (message에 이유)
   INVALID_CODE: 404, // 초대 코드·연결 코드가 없음
-  INVALID_INPUT: 400, // 보낸 값이 빠졌거나 형식이 틀림
+  ALREADY_LINKED: 409, // 이미 연결된 연결 코드이거나, 이미 자녀가 연결된 학부모
+  INVALID_INPUT: 400, // 보낸 값이 빠졌거나 형식이 틀림, 또는 API 표에 적힌 조건을 어김
   HINT_LIMIT: 400, // 힌트 3단계를 넘김, 또는 힌트 3단계 전에 풀이 요청
-  NO_RECORD: 409, // 선생님이 아직 수업 기록을 쓰지 않음
   AI_ERROR: 502, // AI 호출 실패
   SERVER_ERROR: 500, // 그 밖의 서버 오류
   NOT_IMPLEMENTED: 501, // 뼈대 단계 전용: 아직 만들지 않은 API
