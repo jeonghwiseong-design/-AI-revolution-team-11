@@ -7,9 +7,9 @@ import "server-only";
 
 export const AI_MODELS = {
   /** 학생과 바로 대화하는 기능 (AI-01~05) */
-  chat: "", // TODO(문기): Claude 세부 모델 이름 입력
+  chat: "claude-sonnet-5-5", // 대화·수학 힌트·풀이
   /** 모아서 분석하는 기능 (AI-06~07) */
-  analysis: "", // TODO(문기): Claude 세부 모델 이름 입력
+  analysis: "claude-haiku-5-5", // 정해진 형식 요약
 };
 
 /** 과목·학년은 고정 (기능 명세서 0장). DB에 저장하지 않고 프롬프트에만 넣음 */
