@@ -8,6 +8,7 @@ import { mock } from "@/lib/ai/mock";
 import { INSTRUCTIONS, MAX_TOKENS } from "@/lib/ai/prompts";
 import { validate } from "@/lib/ai/validate";
 import { generateJson } from "@/lib/ai/callModel";
+import { WEEKLY_REPORT_RULES } from "@/lib/ai/rules";
 
 export async function writeWeeklyReport(input: WeeklyReportInput): Promise<WeeklyReportOutput> {
   if (isMockMode) return mock.writeWeeklyReport(input);
@@ -18,5 +19,6 @@ export async function writeWeeklyReport(input: WeeklyReportInput): Promise<Weekl
     input,
     maxTokens: MAX_TOKENS.writeWeeklyReport,
     validate: validate.writeWeeklyReport,
+    extraRules: WEEKLY_REPORT_RULES,
   });
 }

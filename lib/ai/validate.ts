@@ -10,10 +10,27 @@ function asObj(v: unknown): Record<string, unknown> {
   return v && typeof v === "object" ? (v as Record<string, unknown>) : {};
 }
 
+// AI-01 선택지 한 개: {label, tasks:[{plan_date, task}]}
+const isPlanOption = (v: unknown): boolean => {
+  const o = asObj(v);
+  if (!isStr(o.label)) return false;
+  if (!Array.isArray(o.tasks) || o.tasks.length === 0) return false;
+  return o.tasks.every((t) => {
+    const to = asObj(t);
+    return isStr(to.plan_date) && isStr(to.task);
+  });
+};
+
 export const validate = {
   planQuestion: (v: unknown): v is T.PlanQuestionOutput => {
     const o = asObj(v);
-    return isStr(o.question) && isStrArray(o.options) && o.options.length >= 2 && o.options.length <= 3;
+    return (
+      isStr(o.question) &&
+      Array.isArray(o.options) &&
+      o.options.length >= 2 &&
+      o.options.length <= 3 &&
+      o.options.every(isPlanOption)
+    );
   },
   reviewReply: (v: unknown): v is T.ReviewReplyOutput => isStr(asObj(v).reply),
   nextHint: (v: unknown): v is T.NextHintOutput => isStr(asObj(v).hint),
@@ -24,7 +41,7 @@ export const validate = {
   },
   analyzeClass: (v: unknown): v is T.AnalyzeClassOutput => {
     const o = asObj(v);
-    return isStrArray(o.stuck_concepts) && isStr(o.suggestion);
+    return isStrArray(o.stuck_concepts) && o.stuck_concepts.length <= 3 && isStr(o.suggestion);
   },
   writeWeeklyReport: (v: unknown): v is T.WeeklyReportOutput => isStr(asObj(v).ai_summary),
 };

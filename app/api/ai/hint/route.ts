@@ -11,8 +11,9 @@ export async function POST() {
   if (!auth.ok) return auth.response;
 
   // TODO(휘성):
-  // 1. 문제가 내 것인지 확인, hints_used가 3이면 HINT_LIMIT
-  // 2. Storage에서 문제 사진 읽기
-  // 3. lib/ai nextHint() → 힌트 저장(review_messages kind=hint), hints_used + 1
+  // 1. 문제가 내 것인지 확인, 그 수업으로 lib/api/student.ts requireStudentCanWrite(lesson_id, "review")
+  // 2. hints_used가 3이면 HINT_LIMIT
+  // 3. Storage에서 문제 사진 읽기, 수업 기록 전체와 그 문제에 앞서 준 힌트 모으기
+  // 4. lib/ai nextHint() → 힌트 저장(review_messages kind=hint), hints_used + 1
   return notImplemented("S3-05, AI-03");
 }

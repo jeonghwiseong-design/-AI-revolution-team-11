@@ -1,4 +1,4 @@
-// AI-06 반 분석·수업 제안. 담당: 문기 / 부르는 곳: /api/cron/daily
+// AI-06 반 분석·수업 제안. 담당: 문기 / 부르는 곳: /api/cron/insights
 // 받은 값만 가지고 답을 만듭니다. DB를 읽거나 쓰지 않습니다.
 
 import "server-only";

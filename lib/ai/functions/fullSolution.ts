@@ -12,11 +12,13 @@ import { generateJson } from "@/lib/ai/callModel";
 export async function fullSolution(input: FullSolutionInput): Promise<FullSolutionOutput> {
   if (isMockMode) return mock.fullSolution(input);
 
+  // 사진(base64)은 image로 따로 넘기고, 나머지만 글로 보낸다 (중복 방지).
+  const { image, ...rest } = input;
   return generateJson<FullSolutionOutput>({
     model: AI_MODELS.chat,
     instruction: INSTRUCTIONS.fullSolution,
-    input: { grade: input.lesson.grade, topic: input.lesson.topic },
-    image: input.image,
+    input: rest,
+    image,
     maxTokens: MAX_TOKENS.fullSolution,
     validate: validate.fullSolution,
   });

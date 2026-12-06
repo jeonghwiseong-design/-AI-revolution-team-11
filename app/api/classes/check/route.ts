@@ -2,6 +2,7 @@
 // 기능 ID: COM-01, COM-04 / 담당: 휘성 (명세서 8장)
 // 보내는 값: 쿼리 ?invite_code=ABC234
 // 돌려받는 값: { class_name }
+// 반 참여 자체는 가입 트리거가 함: 가입 화면이 signUp({ options: { data: { role, name, invite_code } } })로 보냄 (명세서 6장)
 
 import { fail, notImplemented } from "@/lib/api/response";
 

@@ -12,11 +12,13 @@ import { generateJson } from "@/lib/ai/callModel";
 export async function nextHint(input: NextHintInput): Promise<NextHintOutput> {
   if (isMockMode) return mock.nextHint(input);
 
+  // 사진(base64)은 image로 따로 넘기고, 나머지만 글로 보낸다 (중복 방지).
+  const { image, ...rest } = input;
   return generateJson<NextHintOutput>({
     model: AI_MODELS.chat,
     instruction: INSTRUCTIONS.nextHint,
-    input: { grade: input.lesson.grade, topic: input.lesson.topic, points: input.lesson.points, level: input.level, previous_hints: input.previous_hints },
-    image: input.image,
+    input: rest,
+    image,
     maxTokens: MAX_TOKENS.nextHint,
     validate: validate.nextHint,
   });
