@@ -82,6 +82,8 @@ npm run dev
 
 ## 5. 배포 (휘성·문기)
 
+**배포 주소: https://ieum-wine.vercel.app** (main에 합쳐진 코드가 올라가는 실제 주소)
+
 배포는 코드 파일이 아니라 Vercel과 Supabase 화면에서 하는 설정입니다. 처음 배포할 때는 [통일 명세서 11장 "배포 절차"](./docs/architecture-spec.md#배포-절차)의 8단계를 순서대로 합니다.
 
 - Vercel에 저장소를 연결하고 환경 변수(`.env.example`의 변수, `AI_MOCK` 제외)를 넣습니다. main에 합쳐지면 자동으로 다시 배포됩니다. (휘성)
