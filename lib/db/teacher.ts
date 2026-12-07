@@ -11,7 +11,9 @@ import type {
   StudentLessonDetail,
   TeacherComment,
 } from "@/types/database";
+import { createClient } from "@/lib/supabase/client";
 import { todo } from "@/lib/db/_todo";
+import { getMyId, toError } from "@/lib/db/_shared";
 
 export interface TeacherCalendarItem {
   class_id: string;
@@ -78,12 +80,36 @@ export async function saveTeacherComment(lessonId: string, studentId: string, co
   return todo("saveTeacherComment", { lessonId, studentId, comment });
 }
 
-/** T3 내 반 목록, 시간표, 초대 코드 */
+/** T3 내 반 목록(만든 순서), 시간표(월요일부터), 초대 코드 */
 export async function getMyClasses(): Promise<(Class & { schedules: ClassSchedule[] })[]> {
-  return todo("getMyClasses");
+  const supabase = createClient();
+  const myId = await getMyId(supabase);
+  const { data, error } = await supabase
+    .from("classes")
+    .select("*, schedules:class_schedules(*)")
+    .eq("teacher_id", myId)
+    .order("created_at");
+  if (error) throw toError(error, "반 목록을 불러오지 못했어요");
+
+  // 한 주는 월요일부터 (명세서 10장): 월(1)…토(6), 일(0) 순서로 정렬
+  const weekOrder = (s: ClassSchedule) => (s.weekday + 6) % 7;
+  return ((data ?? []) as (Class & { schedules: ClassSchedule[] })[]).map((c) => ({
+    ...c,
+    schedules: [...c.schedules].sort((a, b) => weekOrder(a) - weekOrder(b)),
+  }));
 }
 
-/** T3-03 반 학생 목록 */
+/** T3-03 반 학생 목록 (이름 순) */
 export async function getClassStudents(classId: string): Promise<Pick<Profile, "id" | "name">[]> {
-  return todo("getClassStudents", { classId });
+  const supabase = createClient();
+  const { data, error } = await supabase
+    .from("class_members")
+    .select("profiles(id, name)")
+    .eq("class_id", classId);
+  if (error) throw toError(error, "반 학생 목록을 불러오지 못했어요");
+
+  const rows = (data ?? []) as unknown as { profiles: Pick<Profile, "id" | "name"> | null }[];
+  return rows
+    .flatMap((r) => (r.profiles ? [r.profiles] : []))
+    .sort((a, b) => a.name.localeCompare(b.name, "ko"));
 }
