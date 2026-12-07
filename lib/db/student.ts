@@ -224,12 +224,87 @@ export async function savePlans(lessonId: string, plans: { plan_date: DateString
 export async function openReview(
   lessonId: string,
 ): Promise<{ session: ReviewSession; messages: ReviewMessage[]; problems: Problem[] }> {
-  return todo("openReview", { lessonId });
+  const supabase = createClient();
+  const myId = await getMyId(supabase);
+  const fallback = "복습을 열지 못했어요";
+
+  const findSession = () =>
+    supabase.from("review_sessions").select("*").eq("student_id", myId).eq("lesson_id", lessonId).maybeSingle();
+  const found = await findSession();
+  if (found.error) throw toError(found.error, fallback);
+  let row = found.data;
+
+  if (!row) {
+    const created = await supabase
+      .from("review_sessions")
+      .insert({ student_id: myId, lesson_id: lessonId })
+      .select("*")
+      .single();
+    if (!created.error) return { session: created.data as ReviewSession, messages: [], problems: [] };
+    // 같은 복습을 거의 동시에 두 번 열면(예: 개발 모드에서 화면이 두 번 실행) 한쪽이 중복으로 실패하므로 다시 읽음
+    if (created.error.code !== "23505") {
+      throw await toWriteError(supabase, lessonId, "review", created.error, fallback);
+    }
+    const again = await findSession();
+    if (again.error || !again.data) throw toError(again.error, fallback);
+    row = again.data;
+  }
+
+  const session = row as ReviewSession;
+  const [messages, problems] = await Promise.all([
+    supabase.from("review_messages").select("*").eq("session_id", session.id).order("created_at").order("id"),
+    supabase.from("problems").select("*").eq("session_id", session.id).order("created_at").order("id"),
+  ]);
+  if (messages.error) throw toError(messages.error, fallback);
+  if (problems.error) throw toError(problems.error, fallback);
+  return { session, messages: (messages.data ?? []) as ReviewMessage[], problems: (problems.data ?? []) as Problem[] };
 }
+
+const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+const IMAGE_EXTENSIONS: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png" };
 
 /** S3-04 사진(jpg·png, 10MB 이하)을 Storage problem-images/{내 id}/{문제 id}.{jpg|png}에 올리고 문제 만들기 */
 export async function createProblem(sessionId: string, imageFile: File): Promise<Problem> {
-  return todo("createProblem", { sessionId, fileName: imageFile.name });
+  const ext = IMAGE_EXTENSIONS[imageFile.type];
+  if (!ext) throw new Error("jpg·png 사진만 올릴 수 있어요");
+  if (imageFile.size > MAX_IMAGE_BYTES) throw new Error("사진은 10MB 이하만 올릴 수 있어요");
+
+  const supabase = createClient();
+  const myId = await getMyId(supabase);
+  const fallback = "문제 사진을 올리지 못했어요";
+
+  // 사진을 올리기 전에 쓸 수 있는지 먼저 확인: 사진을 올린 뒤 문제 저장이 거부되면 학생은 그 사진을 지울 수 없음
+  const { data: session, error } = await supabase
+    .from("review_sessions")
+    .select("lesson_id")
+    .eq("id", sessionId)
+    .maybeSingle();
+  if (error) throw toError(error, fallback);
+  if (!session) throw new Error("내 복습이 아니에요");
+  const { data: reason, error: checkError } = await supabase.rpc("student_can_write", {
+    p_lesson_id: session.lesson_id,
+    p_step: "review",
+  });
+  if (checkError) throw toError(checkError, fallback);
+  if (reason) throw new Error(WRITE_BLOCK_MESSAGES[reason as WriteBlockReason] ?? fallback);
+
+  // 사진 경로에 문제 id가 들어가므로 id를 여기서 먼저 만들고, 사진 → 문제 행 순서로 저장
+  const problemId = crypto.randomUUID();
+  const imagePath = `${myId}/${problemId}.${ext}`;
+  const upload = await supabase.storage
+    .from("problem-images")
+    .upload(imagePath, imageFile, { contentType: imageFile.type });
+  if (upload.error) throw new Error(fallback, { cause: upload.error });
+
+  const { data, error: insertError } = await supabase
+    .from("problems")
+    .insert({ id: problemId, session_id: sessionId, image_path: imagePath })
+    .select("*")
+    .single();
+  if (insertError || !data) {
+    throw await toWriteError(supabase, session.lesson_id, "review", insertError, fallback);
+  }
+  return data as Problem;
 }
 
 export interface LessonHistory {
