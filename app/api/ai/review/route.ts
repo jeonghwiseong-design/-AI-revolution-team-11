@@ -104,7 +104,7 @@ export async function POST(request: Request) {
     reply = result.reply;
   } catch (e) {
     console.error("[/api/ai/review] reviewReply 실패", e);
-    // AI 답이 없으면 학생 메시지도 되돌려, 다시 보낼 때 같은 메시지가 두 번 쌓이지 않게 함
+    // 내부 처리(명세서 12장): AI 답이 없으면 학생 메시지도 되돌려, 다시 보낼 때 같은 메시지가 두 번 쌓이지 않게 함
     if (studentMessageId) await admin.from("review_messages").delete().eq("id", studentMessageId);
     return fail("AI_ERROR", "AI가 답하지 못했어요. 잠시 후 다시 시도해 주세요");
   }

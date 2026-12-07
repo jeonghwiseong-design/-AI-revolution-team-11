@@ -470,7 +470,7 @@ RLS는 "누가 어떤 행을 읽고 쓸 수 있는지"를 DB가 직접 검사하
 | POST /api/parent-links | COM-05, P1-01 | 연결 코드로 자녀 연결. 이미 연결된 코드이거나 이미 자녀가 있는 학부모면 ALREADY_LINKED | link_code | student_id, student_name |
 | POST /api/consents | S1-01·02, P1-02·03 | 동의 저장 | student_id, items[{type, agreed}] | unlocked (학생 잠금 해제 여부) |
 | POST /api/ai/plan | S2-02, AI-01 | 계획 질문과 선택지 만들기. '숙제 없음' 수업이면 INVALID_INPUT | lesson_id | question, plan_from, plan_to, options[{label, tasks[{plan_date, task}]}] |
-| POST /api/ai/review | S3-02·03·09, AI-02 | 복습 대화 한 번(정리 답변이나 자유 질문). message가 비어 있고 대화가 없으면 AI의 첫 질문("오늘 뭘 배웠어?")을 돌려줌 | session_id, message(선택) | reply |
+| POST /api/ai/review | S3-02·03·09, AI-02 | 복습 대화 한 번(정리 답변이나 자유 질문). message가 비어 있고 대화가 없으면 AI의 첫 질문("오늘 뭘 배웠어?")을 돌려줌. 대화가 이미 있는데 message가 비어 있으면 INVALID_INPUT. 학생 메시지와 AI 답은 kind = chat으로 저장 | session_id, message(선택) | reply |
 | POST /api/ai/hint | S3-05, AI-03 | 다음 단계 힌트 (최대 3), hints_used 1 올림 | problem_id | level, hint |
 | POST /api/ai/solution | S3-06, AI-04 | 전체 풀이. hints_used = 3일 때만, solution_viewed 기록 | problem_id | solution |
 | POST /api/review/end | S3-08, AI-05 | 복습 끝내기. 학생 메시지(kind = chat)가 1개 이상 있어야 함(아니면 INVALID_INPUT). 대화는 항상 AI의 정리 질문으로 시작하므로 학생의 첫 메시지가 정리 질문에 대한 답. 요약·막힌 개념·ended_at 저장 | session_id | ok |
@@ -535,7 +535,7 @@ RLS는 "누가 어떤 행을 읽고 쓸 수 있는지"를 DB가 직접 검사하
 | 함수 | 기능 ID | 받는 값 | 돌려주는 값 | 부르는 API |
 | --- | --- | --- | --- | --- |
 | planQuestion | AI-01 | lesson, today, plan_from, plan_to | question, options[{label, tasks[{plan_date, task}]}] (2\~3개, plan_date는 계획 기간 안) | /api/ai/plan |
-| reviewReply | AI-02 | lesson, history[], message(비어 있으면 첫 질문) | reply | /api/ai/review |
+| reviewReply | AI-02 | lesson, history[](그 복습의 kind = chat 메시지만, 시간 순서. 힌트·풀이는 넣지 않음), message(비어 있으면 첫 질문) | reply | /api/ai/review |
 | nextHint | AI-03 | lesson, image, level(1\~3), previous_hints[] | hint | /api/ai/hint |
 | fullSolution | AI-04 | lesson, image, previous_hints[] | solution | /api/ai/solution |
 | summarizeReview | AI-05 | topic, messages[], problems[{hints_used, solution_viewed}] | summary, stuck_concepts[] | /api/review/end, /api/cron/insights |
@@ -724,3 +724,4 @@ main 브랜치는 항상 실행되는 상태로 유지합니다. 작업은 기�
 | 2026.11.24 | 초안 |
 | 2026.12.04 (최종본) | Next.js 16 이름에 맞춰 middleware.ts를 proxy.ts로 표기, 폴더 구조에 lib/api·scripts·docs 추가, DB 함수 get_my_access 추가, 명세서와 코드를 함께 고치는 규칙(12장) 추가 |
 | 2026.12.04 | 기능 명세서 검토 반영본에 맞춰 수정. 가입: 학생 반 참여를 가입 트리거로 옮겨 /api/classes/join 삭제(서버 API 11개), NO_RECORD 삭제. 일관성: 잠금·쓰기 조건을 DB 함수 is_student_unlocked·student_can_write 하나로 통일, lessons 시각 값을 트리거가 계산, 서버만 쓰는 값과 시각 값을 트리거로 강제, 기록 보기용 getLessonHistory 추가. 담당: middleware.ts와 예약 작업 실행 설정을 휘성에서 문기로 옮김. 예약 실행: Vercel Cron을 Supabase pg_cron으로 바꾸고 vercel.json 삭제, supabase/cron.sql 추가, 작업 이름을 /api/cron/insights(10분마다)와 /api/cron/weekly(일요일 21:00\~)로 변경. AI: Claude로 확정(ANTHROPIC_API_KEY, config.ts에 과목·학년 상수), AI-01 선택지 모양 확정, AI 입력에 수업 기록 전체 추가. DB: classes.grade 삭제, lessons에 reflect_deadline·insight_at 추가와 homework_due 자동 계산, teacher_comments 테이블 추가(15개), class_insights는 AI 결과만 저장, weekly_reports에 기간·코멘트 복사본·활동 여부 추가, parent_links 1:1, 회고·계획 값 제약 수정, DB 함수 목록 추가. 권한: 회고 마감 뒤 쓰기 금지, 선생님은 DB 함수로 계획·회고 내용 확인. API: ALREADY_LINKED 추가, 복습 끝내기 조건 추가. 화면: 기록 보기(history) 경로, 화면 공통 규칙, 학생 진행 상태 계산, middleware 이동 규칙 추가. 배포: 11장에 배포 절차(순서·담당·시점) 추가 |
+| 2026.12.07 | /api/ai/review: 대화가 있는데 message가 비어 있으면 INVALID_INPUT, 메시지는 kind = chat으로 저장. AI-02 history는 kind = chat 메시지만 넘김 |
