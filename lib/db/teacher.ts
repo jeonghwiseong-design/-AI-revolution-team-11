@@ -13,7 +13,6 @@ import type {
 } from "@/types/database";
 import { createClient } from "@/lib/supabase/client";
 import { hasEnded, lessonsFromSchedules, toKstDate } from "@/lib/utils/time";
-import { todo } from "@/lib/db/_todo";
 import { getMyId, toError } from "@/lib/db/_shared";
 
 export interface TeacherCalendarItem {
@@ -147,17 +146,57 @@ export interface InsightView {
 
 /** T2 반 학습 현황 */
 export async function getInsight(lessonId: string): Promise<InsightView> {
-  return todo("getInsight", { lessonId });
+  const supabase = createClient();
+  const fallback = "반 학습 현황을 불러오지 못했어요";
+  const [insight, overview, comments] = await Promise.all([
+    supabase.from("class_insights").select("*").eq("lesson_id", lessonId).maybeSingle(),
+    supabase.rpc("get_lesson_overview", { p_lesson_id: lessonId }),
+    supabase.from("teacher_comments").select("*").eq("lesson_id", lessonId),
+  ]);
+  if (insight.error) throw toError(insight.error, fallback);
+  if (overview.error) throw toError(overview.error, fallback);
+  if (comments.error) throw toError(comments.error, fallback);
+  // get_lesson_overview는 그 반 선생님이 아니거나 없는 수업이면 null
+  if (!overview.data) throw new Error("이 수업의 현황을 볼 수 없어요");
+
+  return {
+    insight: (insight.data as ClassInsight | null) ?? null,
+    overview: overview.data as LessonOverview,
+    comments: Object.fromEntries(((comments.data ?? []) as TeacherComment[]).map((c) => [c.student_id, c])),
+  };
 }
 
 /** T2-03 학생 팝업: 그 학생의 계획과 회고 내용 (DB 함수 get_student_lesson_detail). 대화 원문은 없음 */
 export async function getStudentLessonDetail(lessonId: string, studentId: string): Promise<StudentLessonDetail> {
-  return todo("getStudentLessonDetail", { lessonId, studentId });
+  const supabase = createClient();
+  const { data, error } = await supabase.rpc("get_student_lesson_detail", {
+    p_lesson_id: lessonId,
+    p_student_id: studentId,
+  });
+  if (error) throw toError(error, "학생 기록을 불러오지 못했어요");
+  // 그 반 선생님이 아니거나 내 반 학생이 아니면 null
+  if (!data) throw new Error("이 학생의 기록을 볼 수 없어요");
+  return data as StudentLessonDetail;
 }
 
 /** T2-05 선생님 코멘트 저장·수정 (1~300자). 학생·수업마다 1개 */
 export async function saveTeacherComment(lessonId: string, studentId: string, comment: string): Promise<TeacherComment> {
-  return todo("saveTeacherComment", { lessonId, studentId, comment });
+  // 길이는 DB 값 제약도 막지만, 그 오류는 영어라 여기서 먼저 한국어로 검사
+  const text = comment.trim();
+  if (charLength(text) < 1 || charLength(text) > 300) throw new Error("코멘트는 1~300자로 써 주세요");
+
+  const supabase = createClient();
+  const myId = await getMyId(supabase);
+  // (lesson_id, student_id)가 같으면 고쳐 씀. 쓴 선생님·저장 시각(updated_at)은 DB 트리거가 채움
+  const { data, error } = await supabase
+    .from("teacher_comments")
+    .upsert({ lesson_id: lessonId, student_id: studentId, teacher_id: myId, comment: text }, {
+      onConflict: "lesson_id,student_id",
+    })
+    .select("*")
+    .single();
+  if (error || !data) throw toError(error, "코멘트를 저장하지 못했어요");
+  return data as TeacherComment;
 }
 
 /** T3 내 반 목록(만든 순서), 시간표(월요일부터), 초대 코드 */
