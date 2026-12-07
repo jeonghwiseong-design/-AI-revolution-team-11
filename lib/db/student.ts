@@ -16,7 +16,6 @@ import type {
 } from "@/types/database";
 import { createClient } from "@/lib/supabase/client";
 import { getLessonTimes, getPlanPeriod, hasEnded, lessonsFromSchedules, toKstDate } from "@/lib/utils/time";
-import { todo } from "@/lib/db/_todo";
 import { type DbClient, getMyId, toError } from "@/lib/db/_shared";
 
 /**
@@ -314,14 +313,61 @@ export interface LessonHistory {
   reflection: Reflection | null;
 }
 
+/** 문제 사진 주소가 열려 있는 시간(초). 비공개 버킷이라 서명된 주소로만 볼 수 있음 */
+const IMAGE_URL_SECONDS = 60 * 60;
+
 /** 기록 보기(history)·S4-05 복습 대화 보기: 그 수업의 내 계획·복습·회고 (읽기 전용) */
 export async function getLessonHistory(lessonId: string): Promise<LessonHistory> {
-  return todo("getLessonHistory", { lessonId });
+  const supabase = createClient();
+  const myId = await getMyId(supabase);
+  const fallback = "기록을 불러오지 못했어요";
+
+  const [plans, sessionResult, reflectionResult] = await Promise.all([
+    getPlans(lessonId),
+    supabase.from("review_sessions").select("*").eq("student_id", myId).eq("lesson_id", lessonId).maybeSingle(),
+    supabase.from("reflections").select("*").eq("student_id", myId).eq("lesson_id", lessonId).maybeSingle(),
+  ]);
+  if (sessionResult.error) throw toError(sessionResult.error, fallback);
+  if (reflectionResult.error) throw toError(reflectionResult.error, fallback);
+  const reflection = (reflectionResult.data as Reflection | null) ?? null;
+  if (!sessionResult.data) return { plans, review: null, reflection };
+
+  // 끝내지 못하고 마감된 복습도 그대로 보여 줌 (ended_at이 비어 있어도 포함)
+  const session = sessionResult.data as ReviewSession;
+  const [messages, problems] = await Promise.all([
+    supabase.from("review_messages").select("*").eq("session_id", session.id).order("created_at").order("id"),
+    supabase.from("problems").select("*").eq("session_id", session.id).order("created_at").order("id"),
+  ]);
+  if (messages.error) throw toError(messages.error, fallback);
+  if (problems.error) throw toError(problems.error, fallback);
+  const problemRows = (problems.data ?? []) as Problem[];
+
+  const urlOf = new Map<string, string>();
+  if (problemRows.length > 0) {
+    const signed = await supabase.storage
+      .from("problem-images")
+      .createSignedUrls(problemRows.map((p) => p.image_path), IMAGE_URL_SECONDS);
+    if (signed.error) throw new Error(fallback, { cause: signed.error });
+    for (const s of signed.data) if (s.path && s.signedUrl) urlOf.set(s.path, s.signedUrl);
+  }
+
+  return {
+    plans,
+    review: {
+      session,
+      messages: (messages.data ?? []) as ReviewMessage[],
+      problems: problemRows.map((p) => ({ ...p, image_url: urlOf.get(p.image_path) ?? "" })),
+    },
+    reflection,
+  };
 }
 
 /** S4-02 회고 선택지용 강조 포인트 (DB 함수 get_reflection_points). 복습을 끝내기 전이면 null */
 export async function getReflectionPoints(lessonId: string): Promise<string[] | null> {
-  return todo("getReflectionPoints", { lessonId });
+  const supabase = createClient();
+  const { data, error } = await supabase.rpc("get_reflection_points", { p_lesson_id: lessonId });
+  if (error) throw toError(error, "강조 포인트를 불러오지 못했어요");
+  return (data as string[] | null) ?? null;
 }
 
 export interface ReflectionInput {
@@ -335,7 +381,33 @@ export interface ReflectionInput {
   understanding: number;
 }
 
-/** S4-04 회고 저장. 복습을 끝낸 뒤 회고 마감 전에 한 번만 가능하고 수정할 수 없음 */
+/**
+ * S4-04 회고 저장. 복습을 끝낸 뒤 회고 마감 전에 한 번만 가능하고 수정할 수 없음
+ * 숙제 유무와 실행 정도가 맞지 않거나, 강조 포인트에 없는 태그는 DB 트리거가 거부하고 그 문장을 그대로 던짐
+ */
 export async function saveReflection(lessonId: string, reflection: ReflectionInput): Promise<Reflection> {
-  return todo("saveReflection", { lessonId, reflection });
+  // 이해도·짧은 글 길이는 DB 값 제약도 막지만, 그 오류는 영어라 여기서 먼저 한국어로 검사
+  const note = reflection.confused_note?.trim() || null;
+  const { understanding } = reflection;
+  if (!Number.isInteger(understanding) || understanding < 1 || understanding > 5) {
+    throw new Error("이해도를 1~5점 중에서 골라 주세요");
+  }
+  if (note && [...note].length > 100) throw new Error("헷갈린 곳은 100자까지 쓸 수 있어요");
+
+  const supabase = createClient();
+  const myId = await getMyId(supabase);
+  const { data, error } = await supabase
+    .from("reflections")
+    .insert({
+      student_id: myId,
+      lesson_id: lessonId,
+      execution: reflection.execution,
+      confused_points: reflection.confused_points,
+      confused_note: note,
+      understanding,
+    })
+    .select("*")
+    .single();
+  if (error || !data) throw await toWriteError(supabase, lessonId, "reflect", error, "회고를 저장하지 못했어요");
+  return data as Reflection;
 }
