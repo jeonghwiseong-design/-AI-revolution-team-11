@@ -1,6 +1,8 @@
 // 학생 화면용 함수 (S0~S4, 기록 보기). 담당: 건호 / 부르는 사람: 희찬 (명세서 8장 lib/db)
 
 import type {
+  Class,
+  ClassSchedule,
   DateString,
   Execution,
   LessonForStudent,
@@ -10,7 +12,10 @@ import type {
   ReviewMessage,
   ReviewSession,
 } from "@/types/database";
+import { createClient } from "@/lib/supabase/client";
+import { getLessonTimes, hasEnded, lessonsFromSchedules, toKstDate } from "@/lib/utils/time";
 import { todo } from "@/lib/db/_todo";
+import { getMyId, toError } from "@/lib/db/_shared";
 
 /**
  * 수업별 진행 상태 (명세서 10장 표, 위에서부터 먼저 맞는 것)
@@ -41,7 +46,95 @@ export interface StudentCalendarItem {
 
 /** S0 1주 달력: 반에 들어온 날 이후 내 수업 + 수업별 진행 상태 */
 export async function getStudentCalendar(from: DateString, to: DateString): Promise<StudentCalendarItem[]> {
-  return todo("getStudentCalendar", { from, to });
+  const supabase = createClient();
+  const myId = await getMyId(supabase);
+  const fallback = "달력을 불러오지 못했어요";
+
+  const { data: member, error: memberError } = await supabase
+    .from("class_members")
+    .select("class_id, created_at")
+    .eq("student_id", myId)
+    .maybeSingle();
+  if (memberError) throw toError(memberError, fallback);
+  if (!member) return [];
+
+  const { data: cls, error: classError } = await supabase
+    .from("classes")
+    .select("id, name, created_at, schedules:class_schedules(class_id, weekday, start_time, end_time)")
+    .eq("id", member.class_id)
+    .single();
+  if (classError || !cls) throw toError(classError, fallback);
+  const myClass = cls as Pick<Class, "id" | "name" | "created_at"> & {
+    schedules: Pick<ClassSchedule, "class_id" | "weekday" | "start_time" | "end_time">[];
+  };
+
+  // 기록된 수업 (뷰가 반에 들어온 날 이후 수업만 돌려줌)
+  const { data: lessonRows, error: lessonError } = await supabase
+    .from("lessons_for_students")
+    .select("id, lesson_date, topic, homework, reflect_deadline")
+    .eq("class_id", myClass.id)
+    .gte("lesson_date", from)
+    .lte("lesson_date", to);
+  if (lessonError) throw toError(lessonError, fallback);
+  const lessons = (lessonRows ?? []) as Pick<
+    LessonForStudent,
+    "id" | "lesson_date" | "topic" | "homework" | "reflect_deadline"
+  >[];
+
+  // 수업별 내 계획·복습·회고
+  const ids = lessons.map((l) => l.id);
+  const planned = new Set<string>();
+  const reviewEnded = new Set<string>();
+  const reflected = new Set<string>();
+  if (ids.length > 0) {
+    const [plans, sessions, reflections] = await Promise.all([
+      supabase.from("plans").select("lesson_id").eq("student_id", myId).in("lesson_id", ids),
+      supabase.from("review_sessions").select("lesson_id, ended_at").eq("student_id", myId).in("lesson_id", ids),
+      supabase.from("reflections").select("lesson_id").eq("student_id", myId).in("lesson_id", ids),
+    ]);
+    for (const r of [plans, sessions, reflections]) if (r.error) throw toError(r.error, fallback);
+    for (const p of plans.data ?? []) planned.add(p.lesson_id);
+    for (const s of sessions.data ?? []) if (s.ended_at) reviewEnded.add(s.lesson_id);
+    for (const r of reflections.data ?? []) reflected.add(r.lesson_id);
+  }
+
+  // 달력은 반을 만든 날과 반에 들어온 날(당일 포함) 중 늦은 날부터 (명세서 10장)
+  const classDay = toKstDate(new Date(myClass.created_at));
+  const joinedDay = toKstDate(new Date(member.created_at));
+  const startDay = joinedDay > classDay ? joinedDay : classDay;
+  const lessonOf = new Map(lessons.map((l) => [l.lesson_date, l]));
+  const now = new Date();
+
+  return lessonsFromSchedules(myClass.schedules, from, to, startDay).map((s) => {
+    const lesson = lessonOf.get(s.lesson_date) ?? null;
+    const ended = hasEnded(s.ends_at, now);
+    // 기록 전 수업은 lessons 행이 없으므로 회고 마감 시각을 시간표로 계산
+    const deadline = lesson
+      ? new Date(lesson.reflect_deadline)
+      : getLessonTimes(myClass.schedules, s.lesson_date).reflect_deadline;
+
+    // 진행 상태: 위에서부터 먼저 맞는 것 (명세서 10장 표)
+    let status: StudentLessonStatus;
+    if (lesson && reflected.has(lesson.id)) status = "done";
+    else if (now.getTime() >= deadline.getTime()) status = "closed";
+    else if (!ended || !lesson) status = "locked";
+    else if (reviewEnded.has(lesson.id)) status = "reflect";
+    else if (planned.has(lesson.id) || lesson.homework === null) status = "review";
+    else status = "plan";
+
+    return {
+      class_id: myClass.id,
+      class_name: myClass.name,
+      lesson_date: s.lesson_date,
+      starts_at: s.starts_at.toISOString(),
+      ends_at: s.ends_at.toISOString(),
+      ended,
+      lesson_id: lesson?.id ?? null,
+      topic: lesson?.topic ?? null,
+      status,
+      reflect_deadline: deadline.toISOString(),
+    };
+  });
 }
 
 /** S2·S3·S4 수업 정보 (lessons_for_students 뷰. 수업 내용·강조 포인트 없음) + 계획 기간 (getPlanPeriod) */
