@@ -33,6 +33,7 @@ export async function requireStudentCanWrite(lessonId: string, step: WriteStep):
   if (data === null) return { ok: true };
 
   const reason = data as WriteBlockReason;
-  const code = reason === "NOT_MEMBER" ? "FORBIDDEN" : "LOCKED";
+  // 소속이 아니면 FORBIDDEN, '숙제 없음' 수업에 계획 요청(step plan)이면 INVALID_INPUT, 나머지는 LOCKED (명세서 8장)
+  const code = reason === "NOT_MEMBER" ? "FORBIDDEN" : reason === "NO_HOMEWORK" ? "INVALID_INPUT" : "LOCKED";
   return { ok: false, response: fail(code, MESSAGES[reason] ?? "지금은 할 수 없어요") };
 }
