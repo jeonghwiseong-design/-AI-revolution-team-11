@@ -11,11 +11,13 @@ import type {
   Reflection,
   ReviewMessage,
   ReviewSession,
+  WriteBlockReason,
+  WriteStep,
 } from "@/types/database";
 import { createClient } from "@/lib/supabase/client";
-import { getLessonTimes, hasEnded, lessonsFromSchedules, toKstDate } from "@/lib/utils/time";
+import { getLessonTimes, getPlanPeriod, hasEnded, lessonsFromSchedules, toKstDate } from "@/lib/utils/time";
 import { todo } from "@/lib/db/_todo";
-import { getMyId, toError } from "@/lib/db/_shared";
+import { type DbClient, getMyId, toError } from "@/lib/db/_shared";
 
 /**
  * 수업별 진행 상태 (명세서 10장 표, 위에서부터 먼저 맞는 것)
@@ -137,16 +139,64 @@ export async function getStudentCalendar(from: DateString, to: DateString): Prom
   });
 }
 
+// student_can_write()의 이유 코드 → 화면 문장. 서버 API(lib/api/student.ts)와 같은 문장을 씀
+const WRITE_BLOCK_MESSAGES: Record<WriteBlockReason, string> = {
+  NOT_MEMBER: "내 반의 수업이 아니에요",
+  NOT_UNLOCKED: "학부모 동의 후 사용할 수 있어요",
+  NOT_ENDED: "수업이 끝난 뒤에 할 수 있어요",
+  DEADLINE_PASSED: "회고 마감이 지나 잠겼어요",
+  NO_HOMEWORK: "숙제가 없는 수업이라 계획을 세우지 않아요",
+  PLAN_EXISTS: "이미 계획을 확정했어요",
+  NO_PLAN: "계획을 먼저 세워 주세요",
+  REVIEW_ENDED: "이미 끝낸 복습이에요",
+  REVIEW_NOT_ENDED: "복습을 끝낸 뒤에 회고할 수 있어요",
+  ALREADY_REFLECTED: "이미 회고를 저장했어요",
+};
+
+/**
+ * 학생 쓰기 실패를 화면용 Error로 바꿈.
+ * RLS가 막은 경우(42501)에는 이유가 오류에 없으므로 DB 함수 student_can_write()를 불러 이유 문장을 찾음
+ */
+async function toWriteError(
+  supabase: DbClient,
+  lessonId: string,
+  step: WriteStep,
+  error: { code?: string; message: string } | null,
+  fallback: string,
+): Promise<Error> {
+  if (error?.code === "42501") {
+    const { data } = await supabase.rpc("student_can_write", { p_lesson_id: lessonId, p_step: step });
+    const message = data ? WRITE_BLOCK_MESSAGES[data as WriteBlockReason] : undefined;
+    if (message) return new Error(message, { cause: error });
+  }
+  return toError(error, fallback);
+}
+
 /** S2·S3·S4 수업 정보 (lessons_for_students 뷰. 수업 내용·강조 포인트 없음) + 계획 기간 (getPlanPeriod) */
 export async function getLessonForStudent(
   lessonId: string,
 ): Promise<LessonForStudent & { plan_from: DateString | null; plan_to: DateString | null }> {
-  return todo("getLessonForStudent", { lessonId });
+  const supabase = createClient();
+  const { data, error } = await supabase.from("lessons_for_students").select("*").eq("id", lessonId).maybeSingle();
+  if (error) throw toError(error, "수업 정보를 불러오지 못했어요");
+  if (!data) throw new Error("볼 수 없는 수업이에요");
+  const lesson = data as LessonForStudent;
+  // '숙제 없음' 수업은 계획을 세우지 않으므로 계획 기간이 없음
+  const period = lesson.homework_due ? getPlanPeriod(lesson.homework_due) : null;
+  return { ...lesson, plan_from: period?.from ?? null, plan_to: period?.to ?? null };
 }
 
-/** S2 계획 읽기 */
+/** S2 계획 읽기 (날짜 순) */
 export async function getPlans(lessonId: string): Promise<Plan[]> {
-  return todo("getPlans", { lessonId });
+  const supabase = createClient();
+  const { data, error } = await supabase
+    .from("plans")
+    .select("*")
+    .eq("lesson_id", lessonId)
+    .order("plan_date")
+    .order("created_at");
+  if (error) throw toError(error, "계획을 불러오지 못했어요");
+  return (data ?? []) as Plan[];
 }
 
 /**
@@ -154,7 +204,20 @@ export async function getPlans(lessonId: string): Promise<Plan[]> {
  * 두 번째 저장, 계획 기간 밖의 날짜, '숙제 없음' 수업은 DB가 거부합니다.
  */
 export async function savePlans(lessonId: string, plans: { plan_date: DateString; task: string }[]): Promise<Plan[]> {
-  return todo("savePlans", { lessonId, plans });
+  const rows = plans.map((p) => ({ plan_date: p.plan_date, task: p.task.trim() }));
+  // 빈 계획도 DB는 받지만, 그러면 계획이 없는 채로 확정되어 복습(S3)에 들어갈 수 없으므로 막음
+  if (rows.length === 0) throw new Error("할 일을 하나 이상 넣어 주세요");
+  if (rows.some((r) => r.task === "")) throw new Error("할 일 내용을 입력해 주세요");
+
+  const supabase = createClient();
+  const myId = await getMyId(supabase);
+  // 한 번의 insert로 저장해야 함: DB의 '이미 계획 있음' 검사가 같은 insert 안의 다른 줄은 보지 않음
+  const { data, error } = await supabase
+    .from("plans")
+    .insert(rows.map((r) => ({ student_id: myId, lesson_id: lessonId, ...r })))
+    .select("*");
+  if (error) throw await toWriteError(supabase, lessonId, "plan", error, "계획을 저장하지 못했어요");
+  return ((data ?? []) as Plan[]).sort((a, b) => a.plan_date.localeCompare(b.plan_date));
 }
 
 /** S3에 들어올 때 부름. 복습이 없으면 만들고, 있으면 대화·문제 목록을 돌려줌 (S3-07 이어하기). 계획 전이면 DB가 거부 */
