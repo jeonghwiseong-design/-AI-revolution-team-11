@@ -80,7 +80,15 @@ export async function getTeacherCalendar(from: DateString, to: DateString): Prom
 
 /** T1 그 날 수업 기록. 기록 전이면 null */
 export async function getLessonRecord(classId: string, date: DateString): Promise<Lesson | null> {
-  return todo("getLessonRecord", { classId, date });
+  const supabase = createClient();
+  const { data, error } = await supabase
+    .from("lessons")
+    .select("*")
+    .eq("class_id", classId)
+    .eq("lesson_date", date)
+    .maybeSingle();
+  if (error) throw toError(error, "수업 기록을 불러오지 못했어요");
+  return (data as Lesson | null) ?? null;
 }
 
 /** T1 입력값. 시각 값(시작·끝·숙제 마감·회고 마감·현황 시각)은 보내지 않음: DB 트리거가 계산 */
@@ -95,9 +103,37 @@ export interface LessonRecordInput {
   homework: string | null;
 }
 
-/** T1 수업 기록 저장. 처음이면 lessons 행을 만들고, 있으면 수정 (T1-05) */
+/** 글자 수 (DB의 char_length와 같게 문자 단위로 셈) */
+const charLength = (s: string) => [...s].length;
+
+/**
+ * T1 수업 기록 저장. 처음이면 lessons 행을 만들고, 있으면 수정 (T1-05)
+ * 수업 전, 수업 요일이 아님, 반을 만들기 전 날짜, 태그 20자 초과는 DB 트리거가 거부하고 그 문장을 그대로 던짐
+ */
 export async function saveLessonRecord(classId: string, date: DateString, record: LessonRecordInput): Promise<Lesson> {
-  return todo("saveLessonRecord", { classId, date, record });
+  // 길이·개수는 DB 값 제약(명세서 6장)도 막지만, 그 오류는 영어라 여기서 먼저 한국어로 검사
+  const topic = record.topic.trim();
+  const content = record.content?.trim() || null;
+  const homework = record.homework === null ? null : record.homework.trim();
+  const points = record.points.map((p) => p.trim());
+  if (charLength(topic) < 1 || charLength(topic) > 40) throw new Error("수업 주제는 1~40자로 써 주세요");
+  if (content && charLength(content) > 300) throw new Error("수업 내용은 300자까지 쓸 수 있어요");
+  if (homework === "") throw new Error("숙제 범위를 쓰거나 '숙제 없음'을 골라 주세요");
+  if (points.length < 1 || points.length > 3) throw new Error("강조 포인트는 1~3개 넣어 주세요");
+
+  // 시각 값(시작·끝·숙제 마감·회고 마감·현황 시각)은 보내지 않음: DB 트리거가 계산
+  const fields = { topic, content, points, homework };
+  const supabase = createClient();
+  const existing = await getLessonRecord(classId, date);
+  const { data, error } = existing
+    ? await supabase.from("lessons").update(fields).eq("id", existing.id).select("*").single()
+    : await supabase
+        .from("lessons")
+        .insert({ class_id: classId, lesson_date: date, ...fields })
+        .select("*")
+        .single();
+  if (error || !data) throw toError(error, "수업 기록을 저장하지 못했어요");
+  return data as Lesson;
 }
 
 export interface InsightView {
