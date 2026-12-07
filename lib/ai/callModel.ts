@@ -108,7 +108,8 @@ export async function generateJson<O>({
     }
     if (validate(parsed)) {
       if (!passesSafetyFilter(text)) {
-        throw new AiError("AI 답에 부적절한 내용이 있어 돌려줄 수 없어요.", "AI_UNSAFE");
+        // 명세서(§9)의 오류 코드는 AI_ERROR 하나로 통일한다.
+        throw new AiError("AI 답에 부적절한 내용이 있어 돌려줄 수 없어요.");
       }
       return parsed;
     }
