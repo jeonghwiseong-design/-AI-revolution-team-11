@@ -12,6 +12,7 @@ import type {
   TeacherComment,
 } from "@/types/database";
 import { createClient } from "@/lib/supabase/client";
+import { hasEnded, lessonsFromSchedules, toKstDate } from "@/lib/utils/time";
 import { todo } from "@/lib/db/_todo";
 import { getMyId, toError } from "@/lib/db/_shared";
 
@@ -31,7 +32,50 @@ export interface TeacherCalendarItem {
 
 /** T0 2주 달력: 시간표로 계산한 내 반들의 수업 + 수업별 끝남·기록·현황 여부 (lib/utils/time.ts의 lessonsFromSchedules 사용) */
 export async function getTeacherCalendar(from: DateString, to: DateString): Promise<TeacherCalendarItem[]> {
-  return todo("getTeacherCalendar", { from, to });
+  const classes = await getMyClasses();
+  if (classes.length === 0) return [];
+
+  const supabase = createClient();
+  const { data: lessons, error } = await supabase
+    .from("lessons")
+    .select("id, class_id, lesson_date")
+    .in("class_id", classes.map((c) => c.id))
+    .gte("lesson_date", from)
+    .lte("lesson_date", to);
+  if (error) throw toError(error, "달력을 불러오지 못했어요");
+  const recorded = (lessons ?? []) as Pick<Lesson, "id" | "class_id" | "lesson_date">[];
+
+  const insightIds = new Set<string>();
+  if (recorded.length > 0) {
+    const { data: insights, error: insightError } = await supabase
+      .from("class_insights")
+      .select("lesson_id")
+      .in("lesson_id", recorded.map((l) => l.id));
+    if (insightError) throw toError(insightError, "달력을 불러오지 못했어요");
+    for (const i of insights ?? []) insightIds.add(i.lesson_id);
+  }
+
+  // 기록된 수업은 (반, 날짜)로 찾음: 한 반은 하루에 수업 1번
+  const lessonIdOf = new Map(recorded.map((l) => [`${l.class_id}|${l.lesson_date}`, l.id]));
+  const now = new Date();
+  return classes
+    .flatMap((c) =>
+      // 반을 만든 날(한국 날짜)부터 시간표대로 반복 (명세서 10장)
+      lessonsFromSchedules(c.schedules, from, to, toKstDate(new Date(c.created_at))).map((s) => {
+        const lessonId = lessonIdOf.get(`${c.id}|${s.lesson_date}`) ?? null;
+        return {
+          class_id: c.id,
+          class_name: c.name,
+          lesson_date: s.lesson_date,
+          starts_at: s.starts_at.toISOString(),
+          ends_at: s.ends_at.toISOString(),
+          ended: hasEnded(s.ends_at, now),
+          lesson_id: lessonId,
+          has_insight: lessonId !== null && insightIds.has(lessonId),
+        };
+      }),
+    )
+    .sort((a, b) => a.starts_at.localeCompare(b.starts_at));
 }
 
 /** T1 그 날 수업 기록. 기록 전이면 null */
