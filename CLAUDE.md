@@ -21,7 +21,7 @@
 
 - Next.js 16 (App Router) + TypeScript + Tailwind CSS, Supabase(DB·로그인·Storage), Vercel(배포), Supabase pg_cron(예약 작업), Anthropic Claude(AI, `@anthropic-ai/sdk`), npm
 - 쓰지 않는 것: Pages Router, 별도 백엔드 서버(Express 등), 다른 DB, 다른 스타일 도구, 상태 관리 라이브러리(Redux 등), Vercel Cron(`vercel.json`)
-- **새 라이브러리를 설치하지 않습니다.** 꼭 필요하면 설치하기 전에 사용자에게 묻습니다. (`@anthropic-ai/sdk`는 명세서에 정해져 있어 문기가 AI 호출을 만들 때 설치합니다.)
+- **새 라이브러리를 설치하지 않습니다.** 꼭 필요하면 설치하기 전에 사용자에게 묻습니다. (`@anthropic-ai/sdk`는 명세서에 정해진 라이브러리로 이미 설치되어 있습니다.)
 - Next.js 16에서는 `middleware.ts`가 `proxy.ts`로 이름이 바뀌었습니다. Cache Components는 꺼 두었습니다(`next.config.ts`).
 
 ## 2. 담당 폴더 (자기 폴더만 수정)
