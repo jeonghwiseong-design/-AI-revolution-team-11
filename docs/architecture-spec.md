@@ -506,6 +506,8 @@ RLS는 "누가 어떤 행을 읽고 쓸 수 있는지"를 DB가 직접 검사하
 
 화면은 아래 함수를 불러서 데이터를 읽고 씁니다. 함수 이름과 돌려주는 모양은 건호가 먼저 정해서 `lib/db`에 두고, 희찬은 그걸 불러 씁니다.
 
+함수가 실패하면(로그인 전, 권한·마감 때문에 DB가 거부함, 값이 잘못됨, 네트워크 오류) 화면에 그대로 보여 줄 한국어 문장을 `message`에 담은 `Error`를 던집니다(throw). 화면은 `try/catch`로 받아 `e.message`를 보여 줍니다. 서버 API 응답의 `message`와 같은 규칙입니다.
+
 | 함수 | 화면 | 하는 일 |
 | --- | --- | --- |
 | `getMyProfile()` | 공통 | 내 역할·이름·연결 코드 |
@@ -740,3 +742,4 @@ main 브랜치는 항상 실행되는 상태로 유지합니다. 작업은 기�
 | 2026.12.04 | 기능 명세서 검토 반영본에 맞춰 수정. 가입: 학생 반 참여를 가입 트리거로 옮겨 /api/classes/join 삭제(서버 API 11개), NO_RECORD 삭제. 일관성: 잠금·쓰기 조건을 DB 함수 is_student_unlocked·student_can_write 하나로 통일, lessons 시각 값을 트리거가 계산, 서버만 쓰는 값과 시각 값을 트리거로 강제, 기록 보기용 getLessonHistory 추가. 담당: middleware.ts와 예약 작업 실행 설정을 휘성에서 문기로 옮김. 예약 실행: Vercel Cron을 Supabase pg_cron으로 바꾸고 vercel.json 삭제, supabase/cron.sql 추가, 작업 이름을 /api/cron/insights(10분마다)와 /api/cron/weekly(일요일 21:00\~)로 변경. AI: Claude로 확정(ANTHROPIC_API_KEY, config.ts에 과목·학년 상수), AI-01 선택지 모양 확정, AI 입력에 수업 기록 전체 추가. DB: classes.grade 삭제, lessons에 reflect_deadline·insight_at 추가와 homework_due 자동 계산, teacher_comments 테이블 추가(15개), class_insights는 AI 결과만 저장, weekly_reports에 기간·코멘트 복사본·활동 여부 추가, parent_links 1:1, 회고·계획 값 제약 수정, DB 함수 목록 추가. 권한: 회고 마감 뒤 쓰기 금지, 선생님은 DB 함수로 계획·회고 내용 확인. API: ALREADY_LINKED 추가, 복습 끝내기 조건 추가. 화면: 기록 보기(history) 경로, 화면 공통 규칙, 학생 진행 상태 계산, middleware 이동 규칙 추가. 배포: 11장에 배포 절차(순서·담당·시점) 추가 |
 | 2026.12.07 | 11장·12장: Vercel 무료(Hobby) 요금제 제한 때문에 PR을 main에 합치는 일은 휘성만 하도록 정함 |
 | 2026.12.07 | 12장에 명세서에 적는 것(두 사람 이상의 코드가 맞물리는 약속)과 코드 주석으로 두는 것(내부 처리)의 기준 추가. 내부 처리는 멈추거나 명세서를 고치지 않고 코드 주석으로 남김 |
+| 2026.12.07 | 8장 lib/db 함수: 실패하면 화면에 보여 줄 한국어 문장을 message에 담은 Error를 던지고, 화면은 catch해서 e.message를 보여 주는 약속 추가 |
