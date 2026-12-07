@@ -667,7 +667,8 @@ Supabase 화면에서는 일반 접속 키가 publishable key나 anon key라는 
 **그 뒤의 배포**
 
 - main에 PR이 합쳐지면 Vercel이 알아서 다시 배포합니다. 따로 할 일은 없습니다.
-- PR을 올리면 Vercel이 미리보기 주소를 만들어 줍니다. 미리보기도 같은 Supabase DB를 쓰므로, 미리보기에서 만든 데이터도 실제 데이터에 남습니다.
+- PR을 main에 합치는(Merge) 일은 휘성만 합니다. Vercel이 무료(Hobby) 요금제라 Vercel 계정 주인(휘성)이 아닌 사람이 만든 커밋은 배포가 막힐 수 있기 때문입니다. 다른 팀원은 PR 확인(Approve)까지만 합니다.
+- PR을 올리면 Vercel이 미리보기 주소를 만들어 줍니다. 미리보기도 같은 Supabase DB를 쓰므로, 미리보기에서 만든 데이터도 실제 데이터에 남습니다. 같은 요금제 제한으로 휘성이 아닌 사람의 PR은 미리보기가 만들어지지 않을 수 있습니다.
 - Vercel 환경 변수를 바꾸면 다시 배포해야 반영됩니다 (휘성).
 - 배포 주소가 바뀌면 Vault의 app_url과 Supabase의 Site URL을 바꿉니다 (휘성). 예약 작업 간격을 바꾸면 `cron.sql`을 고쳐 다시 실행합니다 (문기).
 
@@ -681,11 +682,11 @@ main 브랜치는 항상 실행되는 상태로 유지합니다. 작업은 기�
 2. 새 브랜치를 만듦 (5장 이름 규칙, 예: hc/S3-05-hint-button)
 3. 자기 담당 폴더에서만 코딩
 4. 내 컴퓨터에서 실행해 확인 (`npm run dev`)
-5. PR을 올리고 다른 팀원 1명이 확인한 뒤 합침
+5. PR을 올리고 다른 팀원 1명이 확인한 뒤 휘성이 합침 (11장 "그 뒤의 배포")
 
 | 항목 | 규칙 |
 | --- | --- |
-| main | 직접 올리지 않음. 반드시 PR로만 합침 |
+| main | 직접 올리지 않음. 반드시 PR로만 합치고, 합치는(Merge) 사람은 휘성 (Vercel 무료 요금제 제한, 11장) |
 | PR 내용 | 제목은 [기능ID] 한 일. 본문에 바뀐 점, 확인 방법, 화면 작업이면 캡처 1장 |
 | PR 크기 | 기능 하나, 하루 안에 끝나는 크기. 하루가 끝나면 미완성이라도 올리고 제목에 [작업중] |
 | 다른 사람 폴더 | 직접 고치지 않고, GitHub 이슈나 메시지로 담당자에게 요청 |
@@ -737,4 +738,5 @@ main 브랜치는 항상 실행되는 상태로 유지합니다. 작업은 기�
 | 2026.11.24 | 초안 |
 | 2026.12.04 (최종본) | Next.js 16 이름에 맞춰 middleware.ts를 proxy.ts로 표기, 폴더 구조에 lib/api·scripts·docs 추가, DB 함수 get_my_access 추가, 명세서와 코드를 함께 고치는 규칙(12장) 추가 |
 | 2026.12.04 | 기능 명세서 검토 반영본에 맞춰 수정. 가입: 학생 반 참여를 가입 트리거로 옮겨 /api/classes/join 삭제(서버 API 11개), NO_RECORD 삭제. 일관성: 잠금·쓰기 조건을 DB 함수 is_student_unlocked·student_can_write 하나로 통일, lessons 시각 값을 트리거가 계산, 서버만 쓰는 값과 시각 값을 트리거로 강제, 기록 보기용 getLessonHistory 추가. 담당: middleware.ts와 예약 작업 실행 설정을 휘성에서 문기로 옮김. 예약 실행: Vercel Cron을 Supabase pg_cron으로 바꾸고 vercel.json 삭제, supabase/cron.sql 추가, 작업 이름을 /api/cron/insights(10분마다)와 /api/cron/weekly(일요일 21:00\~)로 변경. AI: Claude로 확정(ANTHROPIC_API_KEY, config.ts에 과목·학년 상수), AI-01 선택지 모양 확정, AI 입력에 수업 기록 전체 추가. DB: classes.grade 삭제, lessons에 reflect_deadline·insight_at 추가와 homework_due 자동 계산, teacher_comments 테이블 추가(15개), class_insights는 AI 결과만 저장, weekly_reports에 기간·코멘트 복사본·활동 여부 추가, parent_links 1:1, 회고·계획 값 제약 수정, DB 함수 목록 추가. 권한: 회고 마감 뒤 쓰기 금지, 선생님은 DB 함수로 계획·회고 내용 확인. API: ALREADY_LINKED 추가, 복습 끝내기 조건 추가. 화면: 기록 보기(history) 경로, 화면 공통 규칙, 학생 진행 상태 계산, middleware 이동 규칙 추가. 배포: 11장에 배포 절차(순서·담당·시점) 추가 |
+| 2026.12.07 | 11장·12장: Vercel 무료(Hobby) 요금제 제한 때문에 PR을 main에 합치는 일은 휘성만 하도록 정함 |
 | 2026.12.07 | 12장에 명세서에 적는 것(두 사람 이상의 코드가 맞물리는 약속)과 코드 주석으로 두는 것(내부 처리)의 기준 추가. 내부 처리는 멈추거나 명세서를 고치지 않고 코드 주석으로 남김 |
