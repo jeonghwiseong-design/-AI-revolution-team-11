@@ -2,6 +2,7 @@
 // 공통 규칙(rules.ts) + 기능 지시문(prompts.ts)으로 프롬프트를 만들고, AI에게 JSON을 받아
 // types.ts 모양인지 검사한다. 틀리면 한 번 다시 요청, 그래도 틀리면 AiError. (명세서 9장)
 import "server-only";
+import Anthropic from "@anthropic-ai/sdk";
 import { COMMON_RULES, passesSafetyFilter } from "@/lib/ai/rules";
 import type { ProblemImage } from "@/lib/ai/types";
 
@@ -26,24 +27,48 @@ interface GenerateArgs<O> {
   extraRules?: string;
 }
 
-// 실제 AI에 요청해 텍스트 답을 받는 '유일한' 지점.
-// TODO(문기): @anthropic-ai/sdk 설치 + ANTHROPIC_API_KEY 설정이 끝나면 이 함수 안을 실제 호출로 바꾼다.
-//   import Anthropic from "@anthropic-ai/sdk";  (파일 맨 위에서)
-//   const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY, timeout: 60000, maxRetries: 0 });
-//   const res = await client.messages.create({ model, max_tokens: maxTokens, system, messages });
-//   return res.content.filter((b) => b.type === "text").map((b) => b.text).join("");
+// Anthropic 클라이언트는 한 번만 만들어 재사용한다. 키가 없으면 그때 명확히 알린다.
+let client: Anthropic | null = null;
+function getClient(): Anthropic {
+  if (!client) {
+    const apiKey = process.env.ANTHROPIC_API_KEY;
+    if (!apiKey) {
+      throw new AiError(
+        "ANTHROPIC_API_KEY가 설정되지 않았어요. .env.local을 확인해 주세요.",
+        "AI_NO_KEY",
+      );
+    }
+    client = new Anthropic({ apiKey, timeout: 60000, maxRetries: 1 });
+  }
+  return client;
+}
+
+// 실제 AI에 요청해 텍스트 답을 받는 '유일한' 지점. (키: process.env.ANTHROPIC_API_KEY)
 async function callRaw(
   model: string,
   system: string,
-  messages: unknown[],
+  messages: Anthropic.MessageParam[],
   maxTokens: number,
 ): Promise<string> {
-  // 연결 전 안전장치: 준비된 요청 정보를 담아 명확한 오류를 던진다.
-  const prepared = { model, maxTokens, blocks: messages.length, systemChars: system.length };
-  throw new AiError(
-    `AI가 아직 연결되지 않았어요 (요청 준비됨: ${JSON.stringify(prepared)}). ` +
-      "@anthropic-ai/sdk 설치 + ANTHROPIC_API_KEY 설정 후 연결하세요. 지금은 AI_MOCK=true로 가짜 답을 쓰세요.",
-  );
+  try {
+    const res = await getClient().messages.create({
+      model,
+      max_tokens: maxTokens,
+      system,
+      messages,
+    });
+    // 텍스트 블록만 모아 하나의 문자열로 (thinking 등 다른 블록은 제외)
+    return res.content
+      .filter((b): b is Anthropic.TextBlock => b.type === "text")
+      .map((b) => b.text)
+      .join("");
+  } catch (e) {
+    if (e instanceof AiError) throw e;
+    throw new AiError(
+      `AI 호출에 실패했어요: ${e instanceof Error ? e.message : String(e)}`,
+      "AI_CALL_FAILED",
+    );
+  }
 }
 
 export async function generateJson<O>({
@@ -62,7 +87,7 @@ export async function generateJson<O>({
   const rules = extraRules ? `${COMMON_RULES}\n\n${extraRules}` : COMMON_RULES;
   const system = `${rules}\n\n[이번 작업]\n${instruction}\n\n반드시 위 형식의 JSON 하나로만 답한다. 다른 말을 덧붙이지 않는다.`;
 
-  const userContent: unknown[] = [];
+  const userContent: Anthropic.ContentBlockParam[] = [];
   if (image) {
     userContent.push({
       type: "image",
@@ -70,7 +95,7 @@ export async function generateJson<O>({
     });
   }
   userContent.push({ type: "text", text: JSON.stringify(input) });
-  const messages = [{ role: "user", content: userContent }];
+  const messages: Anthropic.MessageParam[] = [{ role: "user", content: userContent }];
 
   // JSON 받기 → 모양 검사 → 유해 표현 거르기 → 틀리면 한 번 더(최대 2번).
   for (let attempt = 0; attempt < 2; attempt++) {
