@@ -470,7 +470,7 @@ RLS는 "누가 어떤 행을 읽고 쓸 수 있는지"를 DB가 직접 검사하
 | POST /api/parent-links | COM-05, P1-01 | 연결 코드로 자녀 연결. 이미 연결된 코드이거나 이미 자녀가 있는 학부모면 ALREADY_LINKED | link_code | student_id, student_name |
 | POST /api/consents | S1-01·02, P1-02·03 | 동의 저장 | student_id, items[{type, agreed}] | unlocked (학생 잠금 해제 여부) |
 | POST /api/ai/plan | S2-02, AI-01 | 계획 질문과 선택지 만들기. '숙제 없음' 수업이면 INVALID_INPUT | lesson_id | question, plan_from, plan_to, options[{label, tasks[{plan_date, task}]}] |
-| POST /api/ai/review | S3-02·03·09, AI-02 | 복습 대화 한 번(정리 답변이나 자유 질문). message가 비어 있고 대화가 없으면 AI의 첫 질문("오늘 뭘 배웠어?")을 돌려줌 | session_id, message(선택) | reply |
+| POST /api/ai/review | S3-02·03·09, AI-02 | 복습 대화 한 번(정리 답변이나 자유 질문). message가 비어 있고 대화가 없으면 AI의 첫 질문("오늘 뭘 배웠어?")을 돌려줌. 대화가 이미 있는데 message가 비어 있으면 INVALID_INPUT. 학생 메시지와 AI 답은 kind = chat으로 저장 | session_id, message(선택) | reply |
 | POST /api/ai/hint | S3-05, AI-03 | 다음 단계 힌트 (최대 3), hints_used 1 올림 | problem_id | level, hint |
 | POST /api/ai/solution | S3-06, AI-04 | 전체 풀이. hints_used = 3일 때만, solution_viewed 기록 | problem_id | solution |
 | POST /api/review/end | S3-08, AI-05 | 복습 끝내기. 학생 메시지(kind = chat)가 1개 이상 있어야 함(아니면 INVALID_INPUT). 대화는 항상 AI의 정리 질문으로 시작하므로 학생의 첫 메시지가 정리 질문에 대한 답. 요약·막힌 개념·ended_at 저장 | session_id | ok |
@@ -537,7 +537,7 @@ RLS는 "누가 어떤 행을 읽고 쓸 수 있는지"를 DB가 직접 검사하
 | 함수 | 기능 ID | 받는 값 | 돌려주는 값 | 부르는 API |
 | --- | --- | --- | --- | --- |
 | planQuestion | AI-01 | lesson, today, plan_from, plan_to | question, options[{label, tasks[{plan_date, task}]}] (2\~3개, plan_date는 계획 기간 안) | /api/ai/plan |
-| reviewReply | AI-02 | lesson, history[], message(비어 있으면 첫 질문) | reply | /api/ai/review |
+| reviewReply | AI-02 | lesson, history[](그 복습의 kind = chat 메시지만, 시간 순서. 힌트·풀이는 넣지 않음), message(비어 있으면 첫 질문) | reply | /api/ai/review |
 | nextHint | AI-03 | lesson, image, level(1\~3), previous_hints[] | hint | /api/ai/hint |
 | fullSolution | AI-04 | lesson, image, previous_hints[] | solution | /api/ai/solution |
 | summarizeReview | AI-05 | topic, messages[], problems[{hints_used, solution_viewed}] | summary, stuck_concepts[] | /api/review/end, /api/cron/insights |
@@ -744,3 +744,4 @@ main 브랜치는 항상 실행되는 상태로 유지합니다. 작업은 기�
 | 2026.12.07 | 11장·12장: Vercel 무료(Hobby) 요금제 제한 때문에 PR을 main에 합치는 일은 휘성만 하도록 정함 |
 | 2026.12.07 | 12장에 명세서에 적는 것(두 사람 이상의 코드가 맞물리는 약속)과 코드 주석으로 두는 것(내부 처리)의 기준 추가. 내부 처리는 멈추거나 명세서를 고치지 않고 코드 주석으로 남김 |
 | 2026.12.07 | 8장 lib/db 함수: 실패하면 화면에 보여 줄 한국어 문장을 message에 담은 Error를 던지고, 화면은 catch해서 e.message를 보여 주는 약속 추가 |
+| 2026.12.07 | /api/ai/review: 대화가 있는데 message가 비어 있으면 INVALID_INPUT, 메시지는 kind = chat으로 저장. AI-02 history는 kind = chat 메시지만 넘김 |
