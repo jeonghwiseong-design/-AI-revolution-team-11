@@ -58,6 +58,10 @@ export async function loadProblemContext(request: Request, userId: string, route
   if (!session || session.student_id !== userId) {
     return { ok: false, response: fail("FORBIDDEN", "내 문제가 아니에요") };
   }
+  // image_path는 학생이 직접 넣는 값이고 RLS가 경로를 확인하지 않으므로, 관리자 접속으로 남의 사진을 읽지 않게 `{내 id}/{파일}`인지 직접 확인
+  if (!isOwnImagePath(problem.image_path, userId)) {
+    return { ok: false, response: fail("FORBIDDEN", "내 문제가 아니에요") };
+  }
 
   // 3. 쓰기 조건 확인 (DB 함수 student_can_write, step review: 동의·수업 끝남·마감 전·계획·끝낸 복습)
   const check = await requireStudentCanWrite(session.lesson_id, "review");
@@ -109,6 +113,15 @@ export async function loadProblemContext(request: Request, userId: string, route
     image: { mediaType, base64 },
     previousHints: hints.map((h) => h.content),
   };
+}
+
+/** 경로 규칙 `{학생 id}/{문제 id}.jpg`: 첫 폴더가 이 학생 id이고 파일 이름 하나만 있어야 함 (`..`·`\`·하위 폴더 막음) */
+function isOwnImagePath(path: string, userId: string): boolean {
+  if (typeof path !== "string" || path.includes("\\")) return false;
+  const parts = path.split("/");
+  if (parts.length !== 2) return false;
+  const [folder, file] = parts;
+  return folder === userId && file !== "" && file !== "." && file !== "..";
 }
 
 /** Storage가 알려 준 형식을 먼저 보고, 없으면 파일 확장자로 판단 (버킷은 jpg·png만 받음) */
