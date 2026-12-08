@@ -1,5 +1,6 @@
 // 각 AI 기능의 지시문(프롬프트). 공통 규칙(rules.ts) 뒤에 이 지시문을 붙여 AI에게 보냅니다.
 // 담당: 문기. 프롬프트 문구는 이 파일에서만 고칩니다. (기능 명세서 6·9장)
+import type Anthropic from "@anthropic-ai/sdk";
 
 export const INSTRUCTIONS = {
   // AI-01 계획 질문
@@ -55,13 +56,110 @@ tasks의 plan_date는 반드시 plan_from~plan_to 사이의 날짜(YYYY-MM-DD)�
 출력 JSON 형식: {"ai_summary": "3~5문장"}`,
 } as const;
 
-// 기능별 응답 최대 길이(토큰). 설명형(풀이·분석)은 넉넉히 둔다.
+// 기능별 응답 최대 길이(토큰). '생각(thinking)'도 이 한도를 함께 쓰므로, 답이 중간에
+// 잘리지 않도록 넉넉히 둔다. (한도는 상한일 뿐이라 실제로 짧게 답하면 비용은 그만큼만 든다.)
 export const MAX_TOKENS = {
-  planQuestion: 400,
-  reviewReply: 300,
-  nextHint: 400,
-  fullSolution: 1500,
-  summarizeReview: 500,
-  analyzeClass: 900,
-  writeWeeklyReport: 600,
+  planQuestion: 2000,
+  reviewReply: 1000,
+  nextHint: 1000,
+  fullSolution: 4000,
+  summarizeReview: 1500,
+  analyzeClass: 2000,
+  writeWeeklyReport: 1500,
 } as const;
+
+// 구조화 출력(structured outputs) 스키마: AI가 '반드시 이 JSON 모양으로만' 답하도록 서버가 강제한다.
+// 형식이 깨질 일이 거의 없어진다. (개수·날짜 범위 같은 세부 규칙은 validate.ts가 추가로 검사)
+export const SCHEMAS: Record<keyof typeof INSTRUCTIONS, Anthropic.JSONOutputFormat> = {
+  planQuestion: {
+    type: "json_schema",
+    schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["question", "options"],
+      properties: {
+        question: { type: "string" },
+        options: {
+          type: "array",
+          items: {
+            type: "object",
+            additionalProperties: false,
+            required: ["label", "tasks"],
+            properties: {
+              label: { type: "string" },
+              tasks: {
+                type: "array",
+                items: {
+                  type: "object",
+                  additionalProperties: false,
+                  required: ["plan_date", "task"],
+                  properties: { plan_date: { type: "string" }, task: { type: "string" } },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  },
+  reviewReply: {
+    type: "json_schema",
+    schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["reply"],
+      properties: { reply: { type: "string" } },
+    },
+  },
+  nextHint: {
+    type: "json_schema",
+    schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["hint"],
+      properties: { hint: { type: "string" } },
+    },
+  },
+  fullSolution: {
+    type: "json_schema",
+    schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["solution"],
+      properties: { solution: { type: "string" } },
+    },
+  },
+  summarizeReview: {
+    type: "json_schema",
+    schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["summary", "stuck_concepts"],
+      properties: {
+        summary: { type: "string" },
+        stuck_concepts: { type: "array", items: { type: "string" } },
+      },
+    },
+  },
+  analyzeClass: {
+    type: "json_schema",
+    schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["stuck_concepts", "suggestion"],
+      properties: {
+        stuck_concepts: { type: "array", items: { type: "string" } },
+        suggestion: { type: "string" },
+      },
+    },
+  },
+  writeWeeklyReport: {
+    type: "json_schema",
+    schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["ai_summary"],
+      properties: { ai_summary: { type: "string" } },
+    },
+  },
+};

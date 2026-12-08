@@ -5,7 +5,7 @@ import "server-only";
 import type { AnalyzeClassInput, AnalyzeClassOutput } from "@/lib/ai/types";
 import { AI_MODELS, isMockMode } from "@/lib/ai/config";
 import { mock } from "@/lib/ai/mock";
-import { INSTRUCTIONS, MAX_TOKENS } from "@/lib/ai/prompts";
+import { INSTRUCTIONS, MAX_TOKENS, SCHEMAS } from "@/lib/ai/prompts";
 import { validate } from "@/lib/ai/validate";
 import { generateJson } from "@/lib/ai/callModel";
 
@@ -17,6 +17,7 @@ export async function analyzeClass(input: AnalyzeClassInput): Promise<AnalyzeCla
     instruction: INSTRUCTIONS.analyzeClass,
     input,
     maxTokens: MAX_TOKENS.analyzeClass,
+    outputSchema: SCHEMAS.analyzeClass,
     validate: validate.analyzeClass,
   });
 }

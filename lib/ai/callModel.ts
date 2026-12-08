@@ -3,6 +3,7 @@
 // types.ts 모양인지 검사한다. 틀리면 한 번 다시 요청, 그래도 틀리면 AiError. (명세서 9장)
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
+import { AI_EFFORT } from "@/lib/ai/config";
 import { COMMON_RULES, passesSafetyFilter } from "@/lib/ai/rules";
 import type { ProblemImage } from "@/lib/ai/types";
 
@@ -25,6 +26,8 @@ interface GenerateArgs<O> {
   validate: (v: unknown) => v is O;
   /** 공통 규칙 뒤에 더 붙일 규칙 (예: AI-07의 WEEKLY_REPORT_RULES) */
   extraRules?: string;
+  /** 구조화 출력 스키마 (prompts.ts의 SCHEMAS). 있으면 AI가 이 JSON 모양으로만 답하도록 강제 */
+  outputSchema?: Anthropic.JSONOutputFormat;
 }
 
 // Anthropic 클라이언트는 한 번만 만들어 재사용한다. 키가 없으면 그때 명확히 알린다.
@@ -49,19 +52,21 @@ async function callRaw(
   system: string,
   messages: Anthropic.MessageParam[],
   maxTokens: number,
+  outputSchema?: Anthropic.JSONOutputFormat,
 ): Promise<string> {
+  // 생각의 깊이(effort)를 설정하고, 스키마가 있으면 그 JSON 형식을 강제한다.
+  const output_config: Anthropic.OutputConfig = { effort: AI_EFFORT };
+  if (outputSchema) output_config.format = outputSchema;
+
+  let res: Anthropic.Message;
   try {
-    const res = await getClient().messages.create({
+    res = await getClient().messages.create({
       model,
       max_tokens: maxTokens,
       system,
       messages,
+      output_config,
     });
-    // 텍스트 블록만 모아 하나의 문자열로 (thinking 등 다른 블록은 제외)
-    return res.content
-      .filter((b): b is Anthropic.TextBlock => b.type === "text")
-      .map((b) => b.text)
-      .join("");
   } catch (e) {
     if (e instanceof AiError) throw e;
     throw new AiError(
@@ -69,6 +74,23 @@ async function callRaw(
       "AI_CALL_FAILED",
     );
   }
+
+  // 왜 멈췄는지 확인한다: 안전상 거절, 또는 길이 초과로 잘린 경우를 명확히 알린다.
+  if (res.stop_reason === "refusal") {
+    const why = res.stop_details?.explanation ? ` (${res.stop_details.explanation})` : "";
+    throw new AiError(`AI가 안전상 답변을 거절했어요.${why}`);
+  }
+  if (res.stop_reason === "max_tokens" || res.stop_reason === "model_context_window_exceeded") {
+    throw new AiError(
+      "AI 답이 너무 길어 중간에 잘렸어요. lib/ai/prompts.ts의 max_tokens를 늘려 주세요.",
+    );
+  }
+
+  // 텍스트 블록만 모아 하나의 문자열로 (thinking 등 다른 블록은 제외)
+  return res.content
+    .filter((b): b is Anthropic.TextBlock => b.type === "text")
+    .map((b) => b.text)
+    .join("");
 }
 
 export async function generateJson<O>({
@@ -79,6 +101,7 @@ export async function generateJson<O>({
   maxTokens,
   validate,
   extraRules,
+  outputSchema,
 }: GenerateArgs<O>): Promise<O> {
   if (!model) {
     throw new AiError("AI 모델이 아직 정해지지 않았어요. lib/ai/config.ts에서 모델을 정해 주세요.");
@@ -99,7 +122,7 @@ export async function generateJson<O>({
 
   // JSON 받기 → 모양 검사 → 유해 표현 거르기 → 틀리면 한 번 더(최대 2번).
   for (let attempt = 0; attempt < 2; attempt++) {
-    const text = await callRaw(model, system, messages, maxTokens);
+    const text = await callRaw(model, system, messages, maxTokens, outputSchema);
     let parsed: unknown;
     try {
       parsed = JSON.parse(text);

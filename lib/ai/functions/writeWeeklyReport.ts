@@ -5,7 +5,7 @@ import "server-only";
 import type { WeeklyReportInput, WeeklyReportOutput } from "@/lib/ai/types";
 import { AI_MODELS, isMockMode } from "@/lib/ai/config";
 import { mock } from "@/lib/ai/mock";
-import { INSTRUCTIONS, MAX_TOKENS } from "@/lib/ai/prompts";
+import { INSTRUCTIONS, MAX_TOKENS, SCHEMAS } from "@/lib/ai/prompts";
 import { validate } from "@/lib/ai/validate";
 import { generateJson } from "@/lib/ai/callModel";
 import { WEEKLY_REPORT_RULES } from "@/lib/ai/rules";
@@ -18,6 +18,7 @@ export async function writeWeeklyReport(input: WeeklyReportInput): Promise<Weekl
     instruction: INSTRUCTIONS.writeWeeklyReport,
     input,
     maxTokens: MAX_TOKENS.writeWeeklyReport,
+    outputSchema: SCHEMAS.writeWeeklyReport,
     validate: validate.writeWeeklyReport,
     extraRules: WEEKLY_REPORT_RULES,
   });
