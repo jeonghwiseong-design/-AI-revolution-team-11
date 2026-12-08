@@ -63,6 +63,7 @@
 
 지켜야 할 것:
 - 화면 파일에서 Supabase(`@supabase/*`, `lib/supabase/*`)를 직접 부르지 않습니다. 화면은 `@/lib/db`의 함수나 `fetch("/api/...")`만 씁니다.
+  - 예외: 로그인·가입·로그아웃(`supabase.auth.signUp`·`signInWithPassword`·`signOut`)만 화면(`app/(auth)`, `components/RoleHeader.tsx`)에서 `lib/supabase/client.ts`로 직접 부릅니다. 테이블 데이터는 이때도 `lib/db`나 `/api`로만 다룹니다.
 - 화면에서 AI를 직접 부르지 않습니다. AI는 서버 API 안에서 `@/lib/ai` 함수로만 부릅니다.
 - `lib/supabase/admin.ts`(관리자 키)는 서버 API에서만 씁니다. 관리자 키는 RLS를 건너뛰므로 API 안에서 `requireRole()`로 권한을, 학생용 API는 `requireStudentCanWrite()`로 쓰기 조건을 직접 확인합니다.
 - `proxy.ts`는 화면 이동만 정합니다. 같은 조건을 RLS와 서버 API가 다시 검사합니다.
