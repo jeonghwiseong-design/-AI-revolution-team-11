@@ -78,9 +78,11 @@ npm run dev
 1. `git pull` → 브랜치 만들기 `이니셜/기능ID-설명` (예: `hc/S3-05-hint-button`)
 2. 자기 담당 폴더에서만 작업, `npm run dev`로 확인
 3. `npm run lint`, `npm run build` 통과 확인
-4. 커밋·PR 제목 `[기능ID] 한 일` → PR 템플릿 체크리스트를 채우고 팀원 1명이 확인한 뒤 합침
+4. 커밋·PR 제목 `[기능ID] 한 일` → PR 템플릿 체크리스트를 채우고 팀원 1명이 확인한 뒤 **휘성이 합침** (Vercel 무료 요금제라 휘성이 아닌 사람이 합치면 배포가 막힐 수 있음). 확인한 팀원은 **Approve만 누르고 Merge 버튼은 누르지 않음**
 
 ## 5. 배포 (휘성·문기)
+
+**배포 주소: https://ieum-wine.vercel.app** (main에 합쳐진 코드가 올라가는 실제 주소)
 
 배포는 코드 파일이 아니라 Vercel과 Supabase 화면에서 하는 설정입니다. 처음 배포할 때는 [통일 명세서 11장 "배포 절차"](./docs/architecture-spec.md#배포-절차)의 8단계를 순서대로 합니다.
 
