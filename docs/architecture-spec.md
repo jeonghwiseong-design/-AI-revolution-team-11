@@ -49,6 +49,7 @@
 **지켜야 할 것**
 
 - 화면 파일에서 Supabase를 직접 부르지 않습니다. 항상 `lib/db` 함수나 `/api` 주소를 통해서만 데이터를 다룹니다.
+  - 예외: 로그인·가입·로그아웃(`supabase.auth.signUp`·`signInWithPassword`·`signOut`)은 테이블 작업이 아니라 Supabase 로그인 기능이므로, 화면(`app/(auth)`, `components/RoleHeader.tsx`)에서 `lib/supabase/client.ts`로 직접 부릅니다(가입 처리는 6장). 테이블 데이터는 이때도 `lib/db` 함수나 `/api`로만 다룹니다.
 - 화면에서 AI API를 직접 부르지 않습니다. AI는 서버 API를 거쳐야만 호출합니다.
 - 어느 길인지 헷갈리면 8장 API 목록에 있으면 ②, 없으면 ①입니다.
 - `proxy.ts`는 화면 이동만 정합니다. 데이터 권한은 RLS와 서버 API가 따로 다시 검사합니다.
@@ -745,3 +746,4 @@ main 브랜치는 항상 실행되는 상태로 유지합니다. 작업은 기�
 | 2026.12.07 | 12장에 명세서에 적는 것(두 사람 이상의 코드가 맞물리는 약속)과 코드 주석으로 두는 것(내부 처리)의 기준 추가. 내부 처리는 멈추거나 명세서를 고치지 않고 코드 주석으로 남김 |
 | 2026.12.07 | 8장 lib/db 함수: 실패하면 화면에 보여 줄 한국어 문장을 message에 담은 Error를 던지고, 화면은 catch해서 e.message를 보여 주는 약속 추가 |
 | 2026.12.07 | /api/ai/review: 대화가 있는데 message가 비어 있으면 INVALID_INPUT, 메시지는 kind = chat으로 저장. AI-02 history는 kind = chat 메시지만 넘김 |
+| 2026.12.08 | 2장 요청 경로: 로그인·가입·로그아웃(supabase.auth)만 화면에서 직접 부르는 예외 추가 (#81) |
