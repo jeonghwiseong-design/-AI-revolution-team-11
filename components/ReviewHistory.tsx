@@ -1,8 +1,8 @@
 "use client";
 
 // 복습 대화 보기 (기록 보기 & S4-05 공용, 읽기 전용). 담당: 희찬
-// 기능 명세서 COM-06, S3-04~08, S4-05, 아키텍처 명세서 4장·8장.
-// S3 대화·힌트·풀이에는 AiBadge(variant="ai")를 붙이고, 값이 없으면 '–'로 표시합니다.
+// 기능 명세서 COM-06, S3-04~08, S4-05, 6장(AI-05 요약·막힌 개념은 저장용이라 표시하지 않음), 아키텍처 명세서 4장·8장.
+// S3 대화·힌트·풀이에는 AiBadge(variant="ai")를 붙입니다.
 
 import { useEffect } from "react";
 import AiBadge from "@/components/AiBadge";
@@ -50,7 +50,7 @@ function ProblemCard({
         </div>
       </div>
 
-      {problem.image_url ? (
+      {problem.image_url && (
         <div className="overflow-hidden rounded-lg border border-gray-200 bg-gray-50">
           {/* Storage 서명 URL(비공개 버킷, 1시간 유효)을 그대로 표시 */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -60,18 +60,12 @@ function ProblemCard({
             className="max-h-72 w-full object-contain"
           />
         </div>
-      ) : (
-        <p className="rounded-lg bg-gray-50 px-3 py-2 text-sm text-gray-400">
-          –
-        </p>
       )}
 
       {/* 단계별 힌트 (S3-05, AI 표시) */}
-      <div className="space-y-2">
-        <p className="text-xs font-semibold text-gray-700">단계별 힌트</p>
-        {hints.length === 0 ? (
-          <p className="text-sm text-gray-400">–</p>
-        ) : (
+      {hints.length > 0 && (
+        <div className="space-y-2">
+          <p className="text-xs font-semibold text-gray-700">단계별 힌트</p>
           <ul className="space-y-2">
             {hints.map((hint, hIdx) => (
               <li
@@ -95,13 +89,13 @@ function ProblemCard({
               </li>
             ))}
           </ul>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* 전체 풀이 (S3-06, AI 표시) */}
-      <div className="space-y-2">
-        <p className="text-xs font-semibold text-gray-700">전체 풀이</p>
-        {solution ? (
+      {solution && (
+        <div className="space-y-2">
+          <p className="text-xs font-semibold text-gray-700">전체 풀이</p>
           <div className="rounded-lg border border-violet-200 bg-violet-50 p-3 text-sm text-gray-800">
             <div className="mb-1 flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5">
@@ -118,10 +112,8 @@ function ProblemCard({
               {solution.content}
             </p>
           </div>
-        ) : (
-          <p className="text-sm text-gray-400">–</p>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -179,60 +171,27 @@ function ReviewHistoryBody({
       </div>
 
       {!review ? (
-        <div className="rounded-xl bg-gray-50 p-4 text-center">
-          <p className="text-xs text-gray-500">복습 기록</p>
-          <p className="mt-1 text-base font-medium text-gray-400">–</p>
-        </div>
+        <p className="rounded-xl bg-gray-50 p-4 text-center text-sm text-gray-500">
+          복습 기록이 없어요
+        </p>
       ) : (
         <>
-          {/* 복습 상태 및 요약 */}
-          <div className="space-y-2 rounded-xl bg-gray-50 p-3.5 text-sm">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-gray-600">
-                복습 상태
-              </span>
-              <span className="text-xs font-medium text-gray-800">
-                {review.session.ended_at
-                  ? `${formatKstDateTime(review.session.ended_at)} 완료`
-                  : "마감"}
-              </span>
-            </div>
-            <div>
-              <span className="text-xs font-semibold text-gray-600">요약</span>
-              <p className="mt-0.5 text-sm text-gray-800">
-                {review.session.summary || "–"}
-              </p>
-            </div>
-            <div>
-              <span className="text-xs font-semibold text-gray-600">
-                막힌 개념
-              </span>
-              {review.session.stuck_concepts &&
-              review.session.stuck_concepts.length > 0 ? (
-                <div className="mt-1 flex flex-wrap gap-1.5">
-                  {review.session.stuck_concepts.map((concept) => (
-                    <span
-                      key={concept}
-                      className="rounded-full bg-gray-200 px-2.5 py-0.5 text-xs text-gray-700"
-                    >
-                      {concept}
-                    </span>
-                  ))}
-                </div>
-              ) : (
-                <p className="mt-0.5 text-sm text-gray-400">–</p>
-              )}
-            </div>
+          {/* 복습 상태 (AI-05 요약·막힌 개념은 저장용이므로 학생에게 표시하지 않음) */}
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-gray-50 px-3.5 py-2.5 text-sm">
+            <span className="text-xs font-semibold text-gray-600">
+              복습 상태
+            </span>
+            <span className="text-xs font-medium text-gray-800">
+              {review.session.ended_at
+                ? `${formatKstDateTime(review.session.ended_at)} 완료`
+                : "마감"}
+            </span>
           </div>
 
           {/* 정리 대화 · 자유 질문 (S3-02, S3-03, S3-09) */}
-          <div className="space-y-2.5">
-            <h3 className="text-sm font-semibold text-gray-900">복습 대화</h3>
-            {chatMessages.length === 0 ? (
-              <p className="rounded-xl bg-gray-50 p-3 text-center text-sm text-gray-400">
-                –
-              </p>
-            ) : (
+          {chatMessages.length > 0 && (
+            <div className="space-y-2.5">
+              <h3 className="text-sm font-semibold text-gray-900">복습 대화</h3>
               <ul className="space-y-2">
                 {chatMessages.map((msg) => {
                   const isAi = msg.sender === "ai";
@@ -274,19 +233,15 @@ function ReviewHistoryBody({
                   );
                 })}
               </ul>
-            )}
-          </div>
+            </div>
+          )}
 
           {/* 막힌 문제 · 단계별 힌트 · 전체 풀이 (S3-04, S3-05, S3-06) */}
-          <div className="space-y-2.5">
-            <h3 className="text-sm font-semibold text-gray-900">
-              막힌 문제·힌트·풀이
-            </h3>
-            {review.problems.length === 0 ? (
-              <p className="rounded-xl bg-gray-50 p-3 text-center text-sm text-gray-400">
-                –
-              </p>
-            ) : (
+          {review.problems.length > 0 && (
+            <div className="space-y-2.5">
+              <h3 className="text-sm font-semibold text-gray-900">
+                막힌 문제·힌트·풀이
+              </h3>
               <div className="space-y-3">
                 {review.problems.map((problem, idx) => {
                   const matched = problemMessageMap.get(problem.id);
@@ -301,8 +256,8 @@ function ReviewHistoryBody({
                   );
                 })}
               </div>
-            )}
-          </div>
+            </div>
+          )}
         </>
       )}
     </section>

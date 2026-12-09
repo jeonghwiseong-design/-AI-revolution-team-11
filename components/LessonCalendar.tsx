@@ -314,11 +314,7 @@ export default function LessonCalendar(props: LessonCalendarProps) {
                     )}
                   </div>
 
-                  {dayItems.length === 0 ? (
-                    <div className="flex flex-1 items-center justify-center text-sm text-gray-400">
-                      –
-                    </div>
-                  ) : (
+                  {dayItems.length > 0 && (
                     <div className="flex flex-col gap-1.5">
                       {props.mode === "teacher"
                         ? (dayItems as TeacherCalendarItem[]).map((item) => (
