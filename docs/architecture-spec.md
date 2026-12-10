@@ -178,7 +178,7 @@ ieum/
 | --- | --- | --- |
 | AI 표시 (COM-06) | `components/AiBadge.tsx` 하나로 표시. 'AI'와 'AI·참고용' 두 가지 | 'AI': S2 선택지, S3 대화·힌트·풀이 / 'AI·참고용': T2-02, T2-04, P2-01 AI 요약 |
 | 값이 없을 때 | 계산할 기록이 없는 지표는 0이 아니라 '–'로 표시 | T2-01, T2-03, P2-01 |
-| 빈 상태 문구 | '아직 학생 기록이 없어요' / '이번 주 기록이 없어요' / '첫 리포트는 이번 주 일요일 21:00에 만들어져요' / '선생님이 아직 수업 기록을 쓰지 않았어요' | T2 / P2 / P2 / S0 |
+| 빈 상태 문구 | '아직 학생 기록이 없어요' / '반 현황은 {M월 D일 HH:mm}에 만들어져요'(insight_at 전이라 반 현황이 아직 없을 때) / '많이 막힌 개념이 없어요'(활동한 학생은 있는데 막힌 개념이 0개일 때) / '이번 주 기록이 없어요' / '첫 리포트는 이번 주 일요일 21:00에 만들어져요' / '선생님이 아직 수업 기록을 쓰지 않았어요' | T2 / T2 / T2-02 / P2 / P2 / S0 |
 | 시각 표시 | 모든 날짜·시각은 한국 시간으로 표시. 변환은 `lib/utils/time.ts`만 씀 | 모든 화면 |
 
 ## 5. 이름 규칙
@@ -472,7 +472,7 @@ RLS는 "누가 어떤 행을 읽고 쓸 수 있는지"를 DB가 직접 검사하
 | POST /api/consents | S1-01·02, P1-02·03 | 동의 저장 | student_id, items[{type, agreed}] | unlocked (학생 잠금 해제 여부) |
 | POST /api/ai/plan | S2-02, AI-01 | 계획 질문과 선택지 만들기. '숙제 없음' 수업이면 INVALID_INPUT | lesson_id | question, plan_from, plan_to, options[{label, tasks[{plan_date, task}]}] |
 | POST /api/ai/review | S3-02·03·09, AI-02 | 복습 대화 한 번(정리 답변이나 자유 질문). message가 비어 있고 대화가 없으면 AI의 첫 질문("오늘 뭘 배웠어?")을 돌려줌. 대화가 이미 있는데 message가 비어 있으면 INVALID_INPUT. 대화가 없는데 message가 있으면 INVALID_INPUT(대화는 항상 AI의 정리 질문으로 시작). 학생 메시지와 AI 답은 kind = chat으로 저장 | session_id, message(선택) | reply |
-| POST /api/ai/hint | S3-05, AI-03 | 다음 단계 힌트 (최대 3), hints_used 1 올림 | problem_id | level, hint |
+| POST /api/ai/hint | S3-05, AI-03 | 다음 단계 힌트 (최대 3), hints_used 1 올림. 같은 문제에 힌트를 동시에 요청해 충돌하면 LOCKED('힌트를 만드는 중이에요. 잠시 후 다시 시도해 주세요') | problem_id | level, hint |
 | POST /api/ai/solution | S3-06, AI-04 | 전체 풀이. hints_used = 3일 때만, solution_viewed 기록 | problem_id | solution |
 | POST /api/review/end | S3-08, AI-05 | 복습 끝내기. 학생 메시지(kind = chat)가 1개 이상 있어야 함(아니면 INVALID_INPUT). 대화는 항상 AI의 정리 질문으로 시작하므로 학생의 첫 메시지가 정리 질문에 대한 답. 요약·막힌 개념·ended_at 저장 | session_id | ok |
 | GET /api/cron/insights | T2-02·04, AI-05·06 | 예약 작업: 생성 시각이 된 수업의 반 분석 (10장) | — | 처리한 수업 수 |
@@ -493,7 +493,7 @@ RLS는 "누가 어떤 행을 읽고 쓸 수 있는지"를 DB가 직접 검사하
 | --- | --- | --- |
 | UNAUTHORIZED | 401 | 로그인 안 됨 (예약 작업 API는 CRON_SECRET이 틀림) |
 | FORBIDDEN | 403 | 역할이나 소속이 맞지 않음 |
-| LOCKED | 403 | 학부모 동의 전, 수업이 아직 안 끝남, 회고 마감이 지남, 계획을 아직 안 세움, 또는 이미 끝낸 복습. message에 이유를 적음 |
+| LOCKED | 403 | 학부모 동의 전, 수업이 아직 안 끝남, 회고 마감이 지남, 계획을 아직 안 세움, 이미 끝낸 복습, 또는 같은 문제에 힌트를 동시에 요청함. message에 이유를 적음 |
 | INVALID_CODE | 404 | 초대 코드·연결 코드가 없음 |
 | ALREADY_LINKED | 409 | 이미 연결된 연결 코드이거나, 이미 자녀가 연결된 학부모 |
 | INVALID_INPUT | 400 | 보낸 값이 빠졌거나 형식이 틀림, 또는 위 표에 적힌 조건을 어김 |
@@ -748,3 +748,4 @@ main 브랜치는 항상 실행되는 상태로 유지합니다. 작업은 기�
 | 2026.12.07 | /api/ai/review: 대화가 있는데 message가 비어 있으면 INVALID_INPUT, 메시지는 kind = chat으로 저장. AI-02 history는 kind = chat 메시지만 넘김 |
 | 2026.12.08 | 2장 요청 경로: 로그인·가입·로그아웃(supabase.auth)만 화면에서 직접 부르는 예외 추가 (#81) |
 | 2026.12.10 | /api/ai/review: 대화가 없는데 message가 있으면 INVALID_INPUT (대화는 항상 AI의 정리 질문으로 시작) |
+| 2026.12.10 | 4장 빈 상태 문구에 T2 '반 현황은 {M월 D일 HH:mm}에 만들어져요'(생성 전)·'많이 막힌 개념이 없어요'(T2-02 막힌 개념 0개) 추가. /api/ai/hint: 같은 문제에 힌트를 동시에 요청해 충돌하면 SERVER_ERROR 대신 LOCKED (#100) |
