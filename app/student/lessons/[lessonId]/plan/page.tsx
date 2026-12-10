@@ -9,7 +9,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import AiBadge from "@/components/AiBadge";
 import type { PlanOption } from "@/lib/ai/types";
-import type { ApiResponse } from "@/lib/api/response";
+import type { ApiResponse, ErrorCode } from "@/lib/api/response";
 import { getLessonForStudent, getPlans, savePlans } from "@/lib/db";
 import { addDays, formatKstDay, todayKst } from "@/lib/utils/time";
 import type { DateString, LessonForStudent, Plan } from "@/types/database";
@@ -31,6 +31,12 @@ interface AiPlanData {
   plan_to: DateString;
   options: PlanOption[];
 }
+
+const BLOCKING_ERROR_CODES = new Set<ErrorCode>([
+  "LOCKED",
+  "FORBIDDEN",
+  "INVALID_INPUT",
+]);
 
 function buildDateRange(from: DateString, to: DateString): DateString[] {
   const days: DateString[] = [];
@@ -83,6 +89,9 @@ export default function StudentPlanPage() {
 
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
+  const [planBlockedMessage, setPlanBlockedMessage] = useState<string | null>(
+    null,
+  );
   const [aiPlan, setAiPlan] = useState<AiPlanData | null>(null);
   const [selectedOptionIdx, setSelectedOptionIdx] = useState<number | null>(
     null,
@@ -135,9 +144,16 @@ export default function StudentPlanPage() {
           if (!active) return;
 
           if (!res.ok || !body.ok) {
-            setAiError(
-              body.ok ? "AI 계획 추천을 불러오지 못했어요" : body.error.message,
-            );
+            if (!body.ok && BLOCKING_ERROR_CODES.has(body.error.code)) {
+              setPlanBlockedMessage(body.error.message);
+              setAiError(null);
+            } else {
+              setAiError(
+                body.ok
+                  ? "AI 계획 추천을 불러오지 못했어요"
+                  : body.error.message,
+              );
+            }
           } else {
             setAiPlan(body.data);
             if (body.data.options.length > 0) {
@@ -208,9 +224,14 @@ export default function StudentPlanPage() {
       });
       const body = (await res.json()) as ApiResponse<AiPlanData>;
       if (!res.ok || !body.ok) {
-        setAiError(
-          body.ok ? "AI 계획 추천을 불러오지 못했어요" : body.error.message,
-        );
+        if (!body.ok && BLOCKING_ERROR_CODES.has(body.error.code)) {
+          setPlanBlockedMessage(body.error.message);
+          setAiError(null);
+        } else {
+          setAiError(
+            body.ok ? "AI 계획 추천을 불러오지 못했어요" : body.error.message,
+          );
+        }
         return;
       }
       setAiPlan(body.data);
@@ -417,6 +438,14 @@ export default function StudentPlanPage() {
                 복습하러 가기
               </button>
             </section>
+          ) : planBlockedMessage ? (
+            /* LOCKED / FORBIDDEN / INVALID_INPUT: 이유 문구만 표시하고 재시도 버튼과 확정 폼 숨김 */
+            <p
+              role="alert"
+              className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+            >
+              {planBlockedMessage}
+            </p>
           ) : (
             <>
               {/* S2-02 AI 계획 질문 및 선택지 (COM-06 'AI' 표시) */}
@@ -453,7 +482,7 @@ export default function StudentPlanPage() {
                         const selected = selectedOptionIdx === idx;
                         return (
                           <button
-                            key={option.label}
+                            key={`${option.label}-${idx}`}
                             type="button"
                             onClick={() => handleSelectOption(idx)}
                             aria-pressed={selected}
