@@ -36,7 +36,7 @@ type CandidateLesson = Pick<
 >;
 
 type SessionRow = Pick<ReviewSession, "id" | "student_id" | "summary" | "stuck_concepts" | "ended_at"> & {
-  review_messages: { sender: MessageSender; kind: MessageKind; content: string; created_at: string }[];
+  review_messages: { sender: MessageSender; kind: MessageKind; content: string }[];
   problems: { hints_used: number; solution_viewed: boolean }[];
 };
 
@@ -91,9 +91,12 @@ async function buildInsight(admin: AdminClient, lesson: CandidateLesson): Promis
     admin
       .from("review_sessions")
       .select(
-        "id, student_id, summary, stuck_concepts, ended_at, review_messages(sender, kind, content, created_at), problems(hints_used, solution_viewed)",
+        "id, student_id, summary, stuck_concepts, ended_at, review_messages(sender, kind, content), problems(hints_used, solution_viewed)",
       )
       .eq("lesson_id", lesson.id)
+      // 복습 대화 전체를 시간 순서로 (같은 시각이면 id로 순서 고정, /api/review/end와 같은 방식)
+      .order("created_at", { referencedTable: "review_messages", ascending: true })
+      .order("id", { referencedTable: "review_messages", ascending: true })
       .returns<SessionRow[]>(),
     admin.from("plans").select("student_id").eq("lesson_id", lesson.id).returns<{ student_id: string }[]>(),
     admin
@@ -118,14 +121,28 @@ async function buildInsight(admin: AdminClient, lesson: CandidateLesson): Promis
 
   const hasStudentMessage = (s: SessionRow) => s.review_messages.some((m) => m.sender === "student");
 
-  // 2. 끝내지 않은 복습 중 학생 메시지가 있는 것에 AI-05 (ended_at은 빈 값 그대로: 복습 참여로 세지 않음)
+  // 3. 대상 학생 고르기 (판단은 DB 함수 is_target_student 하나로만)
+  // 내부 처리(명세서 12장): 2단계보다 먼저 골라, 대상이 아닌 학생의 복습에는 AI-05를 부르지 않음 (AI-06에도 안 들어감)
+  const targetChecks = await Promise.all(
+    members.map(async (m) => {
+      const { data, error } = await admin.rpc("is_target_student", {
+        p_lesson_id: lesson.id,
+        p_student_id: m.student_id,
+      });
+      if (error) throw error;
+      return data === true;
+    }),
+  );
+  const targets = members.filter((_, i) => targetChecks[i]);
+  const targetIds = new Set(targets.map((t) => t.student_id));
+
+  // 2. 대상 학생의 끝내지 않은 복습 중 학생 메시지가 있는 것에 AI-05 (ended_at은 빈 값 그대로: 복습 참여로 세지 않음)
   for (const s of sessions) {
+    if (!targetIds.has(s.student_id)) continue;
     if (s.ended_at !== null || s.summary !== null || !hasStudentMessage(s)) continue;
 
-    // 복습 대화 전체를 시간 순서로 (힌트·풀이 보기 기록 포함, 기능 명세서 6장 AI-05)
-    const messages: ChatTurn[] = [...s.review_messages]
-      .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime())
-      .map((m) => ({ sender: m.sender, content: m.content }));
+    // 복습 대화 전체를 시간 순서로 (힌트·풀이 보기 기록 포함, 기능 명세서 6장 AI-05). 순서는 조회에서 정렬함
+    const messages: ChatTurn[] = s.review_messages.map((m) => ({ sender: m.sender, content: m.content }));
     const result = await summarizeReview({ topic: lesson.topic, messages, problems: s.problems });
 
     // 내부 처리(명세서 12장): 그사이 /api/review/end가 요약을 저장했으면 덮어쓰지 않음
@@ -139,19 +156,6 @@ async function buildInsight(admin: AdminClient, lesson: CandidateLesson): Promis
     s.summary = result.summary;
     s.stuck_concepts = result.stuck_concepts;
   }
-
-  // 3. 대상 학생 고르기 (판단은 DB 함수 is_target_student 하나로만)
-  const targetChecks = await Promise.all(
-    members.map(async (m) => {
-      const { data, error } = await admin.rpc("is_target_student", {
-        p_lesson_id: lesson.id,
-        p_student_id: m.student_id,
-      });
-      if (error) throw error;
-      return data === true;
-    }),
-  );
-  const targets = members.filter((_, i) => targetChecks[i]);
 
   // 활동 = plans 행, 학생 메시지가 1개 이상인 복습, reflections 행 중 하나라도 있음 (통일 명세서 6장 class_insights)
   const sessionByStudent = new Map(sessions.map((s) => [s.student_id, s]));

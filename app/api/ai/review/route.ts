@@ -1,4 +1,4 @@
-// POST /api/ai/review — 복습 대화 한 번(정리 답변이나 자유 질문). message가 비어 있고 대화가 없으면 AI의 첫 질문을 돌려줌
+// POST /api/ai/review — 복습 대화 한 번(정리 답변이나 자유 질문). message가 비어 있고 대화가 없으면 AI의 첫 질문을 돌려줌. 대화가 없는데 message가 있으면 INVALID_INPUT
 // 기능 ID: S3-02·03·09, AI-02 / 담당: 휘성 (명세서 8장)
 // 보내는 값: { session_id, message? }
 // 돌려받는 값: { reply }
@@ -73,6 +73,10 @@ export async function POST(request: Request) {
   // message가 비어 있으면 대화가 없을 때만 AI의 첫 질문을 만듦. 대화가 이미 있으면 보낼 메시지가 필요함
   if (!message && history.length > 0) {
     return fail("INVALID_INPUT", "메시지를 입력해 주세요");
+  }
+  // 대화는 항상 AI의 정리 질문으로 시작함(명세서 8장). 첫 질문 전에 온 메시지는 저장하지 않고 거절
+  if (message && history.length === 0) {
+    return fail("INVALID_INPUT", "먼저 AI 질문을 받아 주세요");
   }
 
   // 5. 학생 메시지 저장 (kind = chat)
