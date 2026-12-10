@@ -33,22 +33,37 @@ export default function ParentConsentPage() {
   const [overseasTransferAgreed, setOverseasTransferAgreed] = useState(false);
   const [aiImprovementAgreed, setAiImprovementAgreed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [retryingStatus, setRetryingStatus] = useState(false);
+  const [consentLoadError, setConsentLoadError] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
 
     async function load() {
+      let child: Pick<Profile, "id" | "name"> | null = null;
       try {
-        const child = await getChild();
+        child = await getChild();
+      } catch (e) {
         if (!active) return;
+        setErrorMessage(
+          e instanceof Error ? e.message : "연결 상태를 불러오지 못했어요",
+        );
+        setStep("link");
+        return;
+      }
 
-        if (!child) {
-          // 자녀 연결 전이면 P1-01부터 진행 (COM-02)
-          setStep("link");
-          return;
-        }
+      if (!active) return;
+      if (!child) {
+        // 자녀 연결 전이면 P1-01부터 진행 (COM-02)
+        setStep("link");
+        return;
+      }
 
+      // 연결된 자녀가 확인되면 먼저 상태를 확정해 둠 (동의 상태 조회가 실패해도 link 화면에 갇히지 않음)
+      setLinkedChild(child);
+
+      try {
         const status = await getConsentStatus(child.id);
         if (!active) return;
 
@@ -59,16 +74,16 @@ export default function ParentConsentPage() {
           return;
         }
 
-        setLinkedChild(child);
         setAiImprovementAgreed(status.ai_improvement === true);
-        setStep("consent");
+        setConsentLoadError(null);
       } catch (e) {
         if (!active) return;
-        setErrorMessage(
-          e instanceof Error ? e.message : "연결 상태를 불러오지 못했어요",
+        setConsentLoadError(
+          e instanceof Error ? e.message : "동의 상태를 불러오지 못했어요",
         );
-        setStep("link");
       }
+
+      setStep("consent");
     }
 
     load();
@@ -76,6 +91,27 @@ export default function ParentConsentPage() {
       active = false;
     };
   }, [router]);
+
+  async function handleRetryConsentStatus() {
+    if (!linkedChild) return;
+    setRetryingStatus(true);
+    setConsentLoadError(null);
+    try {
+      const status = await getConsentStatus(linkedChild.id);
+      if (status.guardian_done) {
+        router.replace("/parent");
+        router.refresh();
+        return;
+      }
+      setAiImprovementAgreed(status.ai_improvement === true);
+    } catch (e) {
+      setConsentLoadError(
+        e instanceof Error ? e.message : "동의 상태를 불러오지 못했어요",
+      );
+    } finally {
+      setRetryingStatus(false);
+    }
+  }
 
   async function handleLinkSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -255,6 +291,26 @@ export default function ParentConsentPage() {
               {linkedChild?.name || "–"}
             </span>
           </div>
+
+          {consentLoadError && (
+            <div
+              role="alert"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900"
+            >
+              <span>
+                {consentLoadError} (아래에서 동의를 다시 진행하셔도 안전하게
+                저장돼요)
+              </span>
+              <button
+                type="button"
+                disabled={retryingStatus}
+                onClick={handleRetryConsentStatus}
+                className="shrink-0 rounded border border-amber-300 bg-white px-2.5 py-1 font-semibold text-amber-900 hover:bg-amber-100 disabled:opacity-50"
+              >
+                {retryingStatus ? "확인 중…" : "다시 시도"}
+              </button>
+            </div>
+          )}
 
           <form onSubmit={handleConsentSubmit} className="space-y-3">
             <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-gray-200 p-3.5 hover:bg-gray-50">
