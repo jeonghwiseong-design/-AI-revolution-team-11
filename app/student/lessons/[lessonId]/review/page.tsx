@@ -204,10 +204,10 @@ export default function StudentReviewPage() {
     }
   }
 
-  // S3-02·03 정리 답변 및 S3-09 자유 질문 전송
+  // S3-02·03 정리 답변 및 S3-09 자유 질문 전송 (AI 첫 질문이 도착하기 전에는 전송 불가)
   async function handleSendChat(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!session || isAlreadyEnded) return;
+    if (!session || isAlreadyEnded || chatMessages.length === 0) return;
 
     const trimmed = chatInput.trim();
     if (!trimmed) {
@@ -392,7 +392,7 @@ export default function StudentReviewPage() {
 
   // S3-08 복습 끝내기 (정리 질문에 1번 이상 답변 시 활성화, 완료 후 S0으로 이동)
   async function handleEndReview() {
-    if (!session || !hasStudentReply || isAlreadyEnded) return;
+    if (!session || !hasStudentReply || isAlreadyEnded || ending) return;
     setEndError(null);
     setEnding(true);
 
@@ -407,14 +407,15 @@ export default function StudentReviewPage() {
         setEndError(
           body.ok ? "복습을 끝내지 못했어요" : body.error.message,
         );
+        setEnding(false);
         return;
       }
 
+      // 성공 시 화면 전환이 끝날 때까지 비활성화 상태를 유지해 중복 클릭 방지
       router.replace("/student");
       router.refresh();
     } catch {
       setEndError("복습을 끝내지 못했어요. 잠시 후 다시 시도해 주세요");
-    } finally {
       setEnding(false);
     }
   }
@@ -587,7 +588,7 @@ export default function StudentReviewPage() {
               </div>
             )}
 
-            {!isAlreadyEnded && (
+            {!isAlreadyEnded && chatMessages.length > 0 && (
               <form onSubmit={handleSendChat} className="flex gap-2">
                 <input
                   type="text"
