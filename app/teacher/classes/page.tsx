@@ -4,7 +4,7 @@
 // 데이터는 @/lib/db(getMyClasses, getClassStudents)와 POST /api/classes만 사용합니다.
 // 과목(수학)·학년(고2)은 고정이라 입력 칸을 두지 않으며, 만든 반의 수정·삭제 및 학생 내보내기 버튼은 만들지 않습니다(9장).
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { getClassStudents, getMyClasses } from "@/lib/db";
 import type { ApiResponse } from "@/lib/api/response";
@@ -51,7 +51,7 @@ function createScheduleDraft(weekday = 1): ScheduleDraft {
 }
 
 function formatScheduleList(schedules: ClassSchedule[]): string {
-  if (schedules.length === 0) return "–";
+  if (schedules.length === 0) return "시간표 없음";
   return schedules
     .map(
       (s) =>
@@ -78,12 +78,14 @@ export default function TeacherClassesPage() {
 
   // T3-02 복사 피드백
   const [copiedClassId, setCopiedClassId] = useState<string | null>(null);
+  const [copyError, setCopyError] = useState<string | null>(null);
 
   // T3-03 선택된 반의 학생 목록
   const [selectedClassId, setSelectedClassId] = useState<string | null>(null);
   const [students, setStudents] = useState<StudentItem[]>([]);
   const [loadingStudents, setLoadingStudents] = useState(false);
   const [studentsError, setStudentsError] = useState<string | null>(null);
+  const activeClassRequestRef = useRef<string | null>(null);
 
   const refreshClasses = useCallback(async () => {
     setLoadingClasses(true);
@@ -127,19 +129,25 @@ export default function TeacherClassesPage() {
   }, []);
 
   async function handleSelectClass(classId: string) {
+    // 빠르게 다른 반을 연속 클릭했을 때 이전 요청 응답이 최신 목록을 덮어쓰지 않도록 현재 요청 classId를 추적
+    activeClassRequestRef.current = classId;
     setSelectedClassId(classId);
     setLoadingStudents(true);
     setStudentsError(null);
     try {
       const rows = await getClassStudents(classId);
+      if (activeClassRequestRef.current !== classId) return;
       setStudents(rows);
     } catch (e) {
+      if (activeClassRequestRef.current !== classId) return;
       setStudents([]);
       setStudentsError(
         e instanceof Error ? e.message : "반 학생 목록을 불러오지 못했어요",
       );
     } finally {
-      setLoadingStudents(false);
+      if (activeClassRequestRef.current === classId) {
+        setLoadingStudents(false);
+      }
     }
   }
 
@@ -246,6 +254,7 @@ export default function TeacherClassesPage() {
   }
 
   async function handleCopyInviteCode(classId: string, inviteCode: string) {
+    setCopyError(null);
     try {
       await navigator.clipboard.writeText(inviteCode);
       setCopiedClassId(classId);
@@ -253,7 +262,7 @@ export default function TeacherClassesPage() {
         setCopiedClassId((prev) => (prev === classId ? null : prev));
       }, 2000);
     } catch {
-      setListError("초대 코드를 복사하지 못했어요. 직접 선택해 복사해 주세요");
+      setCopyError("초대 코드를 복사하지 못했어요. 직접 선택해 복사해 주세요");
     }
   }
 
@@ -456,14 +465,22 @@ export default function TeacherClassesPage() {
         >
           <h2 className="text-base font-bold text-gray-900">내 반 목록</h2>
 
+          {copyError && (
+            <p
+              role="alert"
+              className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900"
+            >
+              {copyError}
+            </p>
+          )}
+
           {loadingClasses ? (
             <div className="rounded-2xl border border-gray-200 bg-white p-6 text-center text-sm text-gray-500">
               반 목록을 불러오는 중이에요…
             </div>
           ) : classes.length === 0 ? (
             <div className="rounded-2xl border border-gray-200 bg-white p-6 text-center">
-              <p className="text-sm text-gray-500">등록된 반</p>
-              <p className="mt-1 text-base font-medium text-gray-400">–</p>
+              <p className="text-sm text-gray-500">아직 만든 반이 없어요</p>
             </div>
           ) : (
             <ul className="space-y-3">
@@ -546,7 +563,7 @@ export default function TeacherClassesPage() {
                     {selectedClass.name}
                   </h3>
                   <span className="text-xs font-medium text-gray-500">
-                    {loadingStudents ? "–" : `${students.length}명`}
+                    {loadingStudents ? "불러오는 중" : `${students.length}명`}
                   </span>
                 </div>
 
@@ -564,12 +581,9 @@ export default function TeacherClassesPage() {
                     학생 목록을 불러오는 중이에요…
                   </p>
                 ) : students.length === 0 ? (
-                  <div className="py-4 text-center">
-                    <p className="text-xs text-gray-500">소속 학생</p>
-                    <p className="mt-1 text-base font-medium text-gray-400">
-                      –
-                    </p>
-                  </div>
+                  <p className="py-4 text-center text-sm text-gray-500">
+                    아직 등록된 학생이 없어요
+                  </p>
                 ) : (
                   <ul className="divide-y divide-gray-100">
                     {students.map((student) => (
