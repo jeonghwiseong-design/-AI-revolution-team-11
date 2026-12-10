@@ -471,7 +471,7 @@ RLS는 "누가 어떤 행을 읽고 쓸 수 있는지"를 DB가 직접 검사하
 | POST /api/parent-links | COM-05, P1-01 | 연결 코드로 자녀 연결. 이미 연결된 코드이거나 이미 자녀가 있는 학부모면 ALREADY_LINKED | link_code | student_id, student_name |
 | POST /api/consents | S1-01·02, P1-02·03 | 동의 저장 | student_id, items[{type, agreed}] | unlocked (학생 잠금 해제 여부) |
 | POST /api/ai/plan | S2-02, AI-01 | 계획 질문과 선택지 만들기. '숙제 없음' 수업이면 INVALID_INPUT | lesson_id | question, plan_from, plan_to, options[{label, tasks[{plan_date, task}]}] |
-| POST /api/ai/review | S3-02·03·09, AI-02 | 복습 대화 한 번(정리 답변이나 자유 질문). message가 비어 있고 대화가 없으면 AI의 첫 질문("오늘 뭘 배웠어?")을 돌려줌. 대화가 이미 있는데 message가 비어 있으면 INVALID_INPUT. 학생 메시지와 AI 답은 kind = chat으로 저장 | session_id, message(선택) | reply |
+| POST /api/ai/review | S3-02·03·09, AI-02 | 복습 대화 한 번(정리 답변이나 자유 질문). message가 비어 있고 대화가 없으면 AI의 첫 질문("오늘 뭘 배웠어?")을 돌려줌. 대화가 이미 있는데 message가 비어 있으면 INVALID_INPUT. 대화가 없는데 message가 있으면 INVALID_INPUT(대화는 항상 AI의 정리 질문으로 시작). 학생 메시지와 AI 답은 kind = chat으로 저장 | session_id, message(선택) | reply |
 | POST /api/ai/hint | S3-05, AI-03 | 다음 단계 힌트 (최대 3), hints_used 1 올림 | problem_id | level, hint |
 | POST /api/ai/solution | S3-06, AI-04 | 전체 풀이. hints_used = 3일 때만, solution_viewed 기록 | problem_id | solution |
 | POST /api/review/end | S3-08, AI-05 | 복습 끝내기. 학생 메시지(kind = chat)가 1개 이상 있어야 함(아니면 INVALID_INPUT). 대화는 항상 AI의 정리 질문으로 시작하므로 학생의 첫 메시지가 정리 질문에 대한 답. 요약·막힌 개념·ended_at 저장 | session_id | ok |
@@ -747,3 +747,4 @@ main 브랜치는 항상 실행되는 상태로 유지합니다. 작업은 기�
 | 2026.12.07 | 8장 lib/db 함수: 실패하면 화면에 보여 줄 한국어 문장을 message에 담은 Error를 던지고, 화면은 catch해서 e.message를 보여 주는 약속 추가 |
 | 2026.12.07 | /api/ai/review: 대화가 있는데 message가 비어 있으면 INVALID_INPUT, 메시지는 kind = chat으로 저장. AI-02 history는 kind = chat 메시지만 넘김 |
 | 2026.12.08 | 2장 요청 경로: 로그인·가입·로그아웃(supabase.auth)만 화면에서 직접 부르는 예외 추가 (#81) |
+| 2026.12.10 | /api/ai/review: 대화가 없는데 message가 있으면 INVALID_INPUT (대화는 항상 AI의 정리 질문으로 시작) |

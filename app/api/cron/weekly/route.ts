@@ -86,7 +86,6 @@ export async function GET(request: Request) {
       .from("review_sessions")
       .select("student_id, summary")
       .in("student_id", ids)
-      .not("ended_at", "is", null)
       .gte("ended_at", from)
       .lt("ended_at", to)
       .order("ended_at"),
