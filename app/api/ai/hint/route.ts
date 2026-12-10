@@ -52,7 +52,8 @@ export async function POST(request: Request) {
     .select("id");
   if (updateError) return fail("SERVER_ERROR", "잠시 후 다시 시도해 주세요");
   if (!updated || updated.length === 0) {
-    return fail("SERVER_ERROR", "이미 힌트를 받는 중이에요. 잠시 후 다시 시도해 주세요");
+    // 2단계에서 읽은 뒤 같은 문제의 다른 힌트 요청이 먼저 hints_used를 올린 경우(동시 요청 충돌, #100). /api/review/end와 같은 방식
+    return fail("LOCKED", "힌트를 만드는 중이에요. 잠시 후 다시 시도해 주세요");
   }
 
   // 5. 힌트 저장 (kind = hint)
