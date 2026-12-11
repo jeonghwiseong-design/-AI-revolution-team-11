@@ -168,7 +168,7 @@ export default function StudentReflectPage() {
           <button
             type="button"
             onClick={() => setShowReviewModal(true)}
-            className="rounded-xl bg-gray-100 px-3.5 py-2 text-xs font-semibold text-gray-800 transition hover:bg-gray-200"
+            className="rounded-xl bg-white px-3.5 py-2 text-xs font-semibold text-gray-800 transition hover:bg-gray-50"
           >
             복습 대화 보기
           </button>

@@ -125,31 +125,31 @@ export default function ParentHomePage() {
               <>
                 {/* 핵심 지표 (값 없으면 '–') */}
                 <div className="grid grid-cols-3 gap-2.5">
-                  <div className="rounded-xl bg-gray-50 p-3 text-center">
+                  <div className="rounded-xl bg-gray-50 px-2 py-3 text-center">
                     <p className="text-[11px] font-medium text-gray-600">
                       계획 실행률
                     </p>
-                    <p className="mt-1 text-lg font-bold text-gray-900">
+                    <p className="mt-1 whitespace-nowrap text-base font-bold text-gray-900 sm:text-lg">
                       {selectedReport.plan_rate !== null
                         ? `${selectedReport.plan_rate}%`
                         : "–"}
                     </p>
                   </div>
 
-                  <div className="rounded-xl bg-gray-50 p-3 text-center">
+                  <div className="rounded-xl bg-gray-50 px-2 py-3 text-center">
                     <p className="text-[11px] font-medium text-gray-600">
                       복습 횟수
                     </p>
-                    <p className="mt-1 text-lg font-bold text-gray-900">
+                    <p className="mt-1 whitespace-nowrap text-base font-bold text-gray-900 sm:text-lg">
                       {selectedReport.review_count}회
                     </p>
                   </div>
 
-                  <div className="rounded-xl bg-gray-50 p-3 text-center">
+                  <div className="rounded-xl bg-gray-50 px-2 py-3 text-center">
                     <p className="text-[11px] font-medium text-gray-600">
                       평균 이해도
                     </p>
-                    <p className="mt-1 text-lg font-bold text-gray-900">
+                    <p className="mt-1 whitespace-nowrap text-base font-bold text-gray-900 sm:text-lg">
                       {selectedReport.avg_understanding !== null
                         ? `${Number(selectedReport.avg_understanding).toFixed(1)} / 5점`
                         : "–"}

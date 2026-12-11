@@ -155,7 +155,7 @@ export default function StudentOnboardingPage() {
       {step === "notice" && (
         <section className="space-y-5 rounded-3xl bg-white p-6">
           <div className="space-y-1">
-            <p className="text-xs font-semibold text-violet-700">1단계 · AI 사용 안내</p>
+            <p className="text-xs font-semibold text-blue-600">1단계 · AI 사용 안내</p>
             <h1 className="text-2xl font-extrabold text-gray-900">
               AI가 복습 대화와 힌트를 만들어요
             </h1>
@@ -199,7 +199,7 @@ export default function StudentOnboardingPage() {
       {step === "consent" && (
         <section className="space-y-5 rounded-3xl bg-white p-6">
           <div className="space-y-1">
-            <p className="text-xs font-semibold text-violet-700">2단계 · 본인 동의</p>
+            <p className="text-xs font-semibold text-blue-600">2단계 · 본인 동의</p>
             <h1 className="text-2xl font-extrabold text-gray-900">
               시작하기 전에 동의가 필요해요
             </h1>

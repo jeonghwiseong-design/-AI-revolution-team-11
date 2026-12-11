@@ -292,7 +292,12 @@ export default function TeacherClassesPage() {
             setCreateError(null);
             setShowCreateForm((prev) => !prev);
           }}
-          className="rounded-xl bg-blue-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-600"
+          className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${
+            // 폼이 열려 있으면 '닫기'는 보조 버튼 모양(주요 버튼은 폼 안의 '반 만들기 완료')
+            showCreateForm
+              ? "bg-white text-gray-800 hover:bg-gray-50"
+              : "bg-blue-500 text-white hover:bg-blue-600"
+          }`}
         >
           {showCreateForm ? "닫기" : "반 만들기"}
         </button>

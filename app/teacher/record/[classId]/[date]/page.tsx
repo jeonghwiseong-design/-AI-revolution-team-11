@@ -211,7 +211,7 @@ export default function TeacherRecordPage() {
       ) : (
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* T1-01 수업 정보 */}
-          <section className="rounded-2xl bg-gray-50 p-4">
+          <section className="rounded-2xl bg-white p-4">
             <h2 className="text-xs font-semibold text-gray-600">수업 정보</h2>
             <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-900">
               <span className="font-bold">{meta?.className}</span>
@@ -383,7 +383,7 @@ export default function TeacherRecordPage() {
           <div className="flex justify-end gap-2">
             <Link
               href="/teacher"
-              className="rounded-xl bg-gray-100 px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-200"
+              className="rounded-xl bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
             >
               달력으로 돌아가기
             </Link>

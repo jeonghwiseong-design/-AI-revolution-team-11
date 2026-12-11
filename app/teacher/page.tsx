@@ -130,7 +130,7 @@ export default function TeacherHomePage() {
       <div className="flex justify-end border-t border-gray-200 pt-4">
         <Link
           href="/teacher/classes"
-          className="rounded-xl bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-800 transition hover:bg-gray-200"
+          className="rounded-xl bg-white px-4 py-2 text-sm font-semibold text-gray-800 transition hover:bg-gray-50"
         >
           반 관리
         </Link>

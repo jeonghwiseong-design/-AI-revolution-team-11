@@ -218,7 +218,7 @@ export default function ParentConsentPage() {
       {step === "link" && (
         <section className="space-y-5 rounded-3xl bg-white p-6">
           <div className="space-y-1">
-            <p className="text-xs font-semibold text-violet-700">
+            <p className="text-xs font-semibold text-blue-600">
               1단계 · 자녀 연결
             </p>
             <h1 className="text-2xl font-extrabold text-gray-900">
@@ -274,7 +274,7 @@ export default function ParentConsentPage() {
       {step === "consent" && (
         <section className="space-y-5 rounded-3xl bg-white p-6">
           <div className="space-y-1">
-            <p className="text-xs font-semibold text-violet-700">
+            <p className="text-xs font-semibold text-blue-600">
               2단계 · 법정대리인 동의
             </p>
             <h1 className="text-2xl font-extrabold text-gray-900">
