@@ -5,7 +5,7 @@
 // AI 분석(T2-02·04)에는 'AI·참고용'(AiBadge variant="reference")을 붙이고,
 // 선생님 코멘트(T2-05)에는 AI 표시를 붙이지 않으며, 값이 없는 지표는 '–'로 표시합니다.
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import AiBadge from "@/components/AiBadge";
@@ -51,6 +51,7 @@ export default function TeacherInsightPage() {
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState<string | null>(null);
   const [detail, setDetail] = useState<StudentLessonDetail | null>(null);
+  const activeDetailRequestRef = useRef<string | null>(null);
 
   // T2-05 학생별 코멘트 작성·수정 상태
   const [editingStudentId, setEditingStudentId] = useState<string | null>(null);
@@ -83,32 +84,45 @@ export default function TeacherInsightPage() {
     };
   }, [lessonId]);
 
+  const handleCloseDetail = useCallback(() => {
+    // 팝업을 닫은 뒤 늦게 도착한 이전 요청 응답이 상태를 덮어쓰지 않도록 요청 ID 초기화
+    activeDetailRequestRef.current = null;
+    setSelectedStudent(null);
+    setDetailLoading(false);
+    setDetailError(null);
+    setDetail(null);
+  }, []);
+
   useEffect(() => {
     if (!selectedStudent) return;
     function onKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") setSelectedStudent(null);
+      if (e.key === "Escape") handleCloseDetail();
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [selectedStudent]);
+  }, [selectedStudent, handleCloseDetail]);
 
   async function handleOpenDetail(student: StudentStatus) {
+    // 빠르게 다른 학생을 연속 클릭하거나 팝업을 닫았을 때 이전 요청 응답이 최신 상태를 덮어쓰지 않도록 현재 요청 studentId를 추적
+    const studentId = student.student_id;
+    activeDetailRequestRef.current = studentId;
     setSelectedStudent(student);
     setDetail(null);
     setDetailError(null);
     setDetailLoading(true);
     try {
-      const result = await getStudentLessonDetail(
-        lessonId,
-        student.student_id,
-      );
+      const result = await getStudentLessonDetail(lessonId, studentId);
+      if (activeDetailRequestRef.current !== studentId) return;
       setDetail(result);
     } catch (e) {
+      if (activeDetailRequestRef.current !== studentId) return;
       setDetailError(
         e instanceof Error ? e.message : "학생 기록을 불러오지 못했어요",
       );
     } finally {
-      setDetailLoading(false);
+      if (activeDetailRequestRef.current === studentId) {
+        setDetailLoading(false);
+      }
     }
   }
 
@@ -235,7 +249,7 @@ export default function TeacherInsightPage() {
                 </p>
               ) : insight.stuck_concepts.length === 0 ? (
                 <p className="rounded-xl bg-gray-50 p-4 text-sm text-gray-500">
-                  –
+                  많이 막힌 개념이 없어요
                 </p>
               ) : (
                 <ol className="space-y-2">
@@ -468,7 +482,7 @@ export default function TeacherInsightPage() {
           aria-modal="true"
           aria-label={`${selectedStudent.name} 학생 기록`}
           onClick={(e) => {
-            if (e.target === e.currentTarget) setSelectedStudent(null);
+            if (e.target === e.currentTarget) handleCloseDetail();
           }}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
         >
@@ -484,7 +498,7 @@ export default function TeacherInsightPage() {
               </div>
               <button
                 type="button"
-                onClick={() => setSelectedStudent(null)}
+                onClick={handleCloseDetail}
                 className="rounded-lg border border-gray-300 px-3 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50"
               >
                 닫기
