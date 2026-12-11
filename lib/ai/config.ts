@@ -7,10 +7,16 @@ import "server-only";
 
 export const AI_MODELS = {
   /** 학생과 바로 대화하는 기능 (AI-01~05) */
-  chat: "", // TODO(문기): Claude 세부 모델 이름 입력
+  chat: "claude-sonnet-5-5", // 대화·수학 힌트·풀이
   /** 모아서 분석하는 기능 (AI-06~07) */
-  analysis: "", // TODO(문기): Claude 세부 모델 이름 입력
+  analysis: "claude-haiku-5-5", // 정해진 형식 요약
 };
+
+/**
+ * AI가 답에 들이는 '생각의 깊이'(비용·속도 조절). low→medium→high→xhigh→max.
+ * 우리 작업은 짧은 대화·정해진 형식이라 "low"로 시작한다. 품질이 아쉬우면 올리면 된다.
+ */
+export const AI_EFFORT: "low" | "medium" | "high" | "xhigh" | "max" = "low";
 
 /** 과목·학년은 고정 (기능 명세서 0장). DB에 저장하지 않고 프롬프트에만 넣음 */
 export const SUBJECT = "수학";

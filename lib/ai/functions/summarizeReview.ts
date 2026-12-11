@@ -3,16 +3,21 @@
 
 import "server-only";
 import type { SummarizeReviewInput, SummarizeReviewOutput } from "@/lib/ai/types";
-import { isMockMode } from "@/lib/ai/config";
+import { AI_MODELS, isMockMode } from "@/lib/ai/config";
 import { mock } from "@/lib/ai/mock";
+import { INSTRUCTIONS, MAX_TOKENS, SCHEMAS } from "@/lib/ai/prompts";
+import { validate } from "@/lib/ai/validate";
+import { generateJson } from "@/lib/ai/callModel";
 
 export async function summarizeReview(input: SummarizeReviewInput): Promise<SummarizeReviewOutput> {
   if (isMockMode) return mock.summarizeReview(input);
 
-  // TODO(문기): 실제 AI 호출
-  // 1. lib/ai/rules.ts의 COMMON_RULES + 이 기능의 지시문으로 프롬프트 만들기
-  // 2. AI_MODELS.chat 모델 호출 (키: process.env.ANTHROPIC_API_KEY, 라이브러리: @anthropic-ai/sdk)
-  // 3. JSON으로 답하게 하고 SummarizeReviewOutput 모양인지 검사. 틀리면 한 번 다시 요청, 그래도 틀리면 오류
-  // 4. 돌려주기 전에 lib/ai/rules.ts의 passesSafetyFilter()로 거르기
-  throw new Error("AI-05 summarizeReview: 아직 만들지 않았어요 (AI_MOCK=true로 가짜 답을 쓸 수 있어요)");
+  return generateJson<SummarizeReviewOutput>({
+    model: AI_MODELS.chat,
+    instruction: INSTRUCTIONS.summarizeReview,
+    input,
+    maxTokens: MAX_TOKENS.summarizeReview,
+    outputSchema: SCHEMAS.summarizeReview,
+    validate: validate.summarizeReview,
+  });
 }

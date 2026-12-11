@@ -3,16 +3,23 @@
 
 import "server-only";
 import type { PlanQuestionInput, PlanQuestionOutput } from "@/lib/ai/types";
-import { isMockMode } from "@/lib/ai/config";
+import { AI_MODELS, isMockMode } from "@/lib/ai/config";
 import { mock } from "@/lib/ai/mock";
+import { INSTRUCTIONS, MAX_TOKENS, SCHEMAS } from "@/lib/ai/prompts";
+import { validate, planDatesInRange } from "@/lib/ai/validate";
+import { generateJson } from "@/lib/ai/callModel";
 
 export async function planQuestion(input: PlanQuestionInput): Promise<PlanQuestionOutput> {
   if (isMockMode) return mock.planQuestion(input);
 
-  // TODO(문기): 실제 AI 호출
-  // 1. lib/ai/rules.ts의 COMMON_RULES + 이 기능의 지시문으로 프롬프트 만들기
-  // 2. AI_MODELS.chat 모델 호출 (키: process.env.ANTHROPIC_API_KEY, 라이브러리: @anthropic-ai/sdk)
-  // 3. JSON으로 답하게 하고 PlanQuestionOutput 모양인지 검사. 틀리면 한 번 다시 요청, 그래도 틀리면 오류
-  // 4. 돌려주기 전에 lib/ai/rules.ts의 passesSafetyFilter()로 거르기
-  throw new Error("AI-01 planQuestion: 아직 만들지 않았어요 (AI_MOCK=true로 가짜 답을 쓸 수 있어요)");
+  return generateJson<PlanQuestionOutput>({
+    model: AI_MODELS.chat,
+    instruction: INSTRUCTIONS.planQuestion,
+    input,
+    maxTokens: MAX_TOKENS.planQuestion,
+    outputSchema: SCHEMAS.planQuestion,
+    // 모양 검사 + 모든 할 일 날짜가 계획 기간 안인지 검사 (벗어나면 한 번 다시 요청)
+    validate: (v): v is PlanQuestionOutput =>
+      validate.planQuestion(v) && planDatesInRange(v, input.plan_from, input.plan_to),
+  });
 }

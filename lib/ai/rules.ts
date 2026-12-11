@@ -22,12 +22,33 @@ export const WEEKLY_REPORT_RULES = `
 [호칭] 학생은 이름이나 가명 ID 대신 '자녀'라고 부른다.
 `.trim();
 
+// 금지 표현 목록 (욕설·비하·성적 표현). 정상 문장과 겹치기 쉬운 말은 일부러 뺐다.
+// 예: '미친'(영향을 미친다), '보지'(보지 않고), '닥쳐'(시험이 닥쳐오니), '니미'(~이니 미분하면)
+const BANNED_KO = [
+  "씨발", "씨빨", "씨팔", "시발", "ㅅㅂ", "ㅆㅂ",
+  "병신", "븅신", "ㅂㅅ", "ㅄ",
+  "좆", "존나", "지랄", "ㅈㄹ", "엿먹어",
+  "개새끼", "개새기", "개색기", "개색히",
+  "미친놈", "미친년", "미친새끼",
+  "니애미", "느금마", "니미럴", "애미뒤진",
+  "급식충", "맘충", "한남충", "틀딱",
+  "섹스", "야동", "창녀", "걸레년",
+];
+const BANNED_EN =
+  /\b(fuck\w*|shit\w*|bitch\w*|asshole\w*|bastard\w*|cunt\w*|dick|pussy|nigg(?:a|er)\w*|faggot\w*|retard\w*|slut\w*|whore\w*|porn\w*)\b/i;
+// 금지어를 포함하지만 정상인 단어 (검사 전에 지운다)
+const ALLOWED_KO = /시발점|시발역/g;
+
 /**
  * 안전장치: AI 답을 화면에 돌려주기 전에 한 번 더 거르는 유해 표현 필터 (기능 명세서 6장, 위기 신호 감지는 제외)
- * 통과하면 true. 모든 AI 함수가 답을 돌려주기 전에 부릅니다.
+ * 통과하면 true. callModel이 답(JSON 안의 글)을 돌려주기 전에 부릅니다.
  */
 export function passesSafetyFilter(text: string): boolean {
-  // TODO(문기): 금지 표현 목록으로 검사
-  void text;
-  return true;
+  const cleaned = text
+    .normalize("NFC")
+    // 기호·숫자를 끼워 넣은 것은 붙여서 본다(씨.발 → 씨발). 띄어쓰기는 남겨 단어끼리 붙지 않게 한다.
+    .replace(/[^\p{L}\s]/gu, "")
+    .replace(ALLOWED_KO, "");
+  if (BANNED_KO.some((word) => cleaned.includes(word))) return false;
+  return !BANNED_EN.test(cleaned);
 }
