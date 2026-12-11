@@ -36,6 +36,12 @@ function formatDateTimeKst(iso: string): string {
   return `${formatKstDay(day)} ${formatKstTime(iso)}`;
 }
 
+// 통일 명세서 4장 T2 빈 상태 문구용: 요일 없이 '{M월 D일 HH:mm}' 형식으로 변환
+function formatInsightAtKst(iso: string): string {
+  const [, month, day] = toKstDate(new Date(iso)).split("-").map(Number);
+  return `${month}월 ${day}일 ${formatKstTime(iso)}`;
+}
+
 export default function TeacherInsightPage() {
   const params = useParams<{ lessonId: string }>();
   const lessonId = params.lessonId;
@@ -171,7 +177,6 @@ export default function TeacherInsightPage() {
 
   const overview = data?.overview ?? null;
   const insight = data?.insight ?? null;
-  const hasActivity = insight?.has_activity === true;
 
   return (
     <main className="mx-auto w-full max-w-5xl space-y-6 px-6 py-8">
@@ -234,59 +239,73 @@ export default function TeacherInsightPage() {
           </section>
 
           {/* T2-02 많이 막힌 개념 + T2-04 다음 수업 제안 ('AI·참고용') */}
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {insight === null ? (
             <section className="space-y-3 rounded-2xl border border-gray-200 bg-white p-5">
               <div className="flex items-center gap-2">
                 <h2 className="text-base font-bold text-gray-900">
-                  많이 막힌 개념
+                  많이 막힌 개념 · 다음 수업 제안
                 </h2>
                 <AiBadge variant="reference" />
               </div>
-
-              {!hasActivity ? (
-                <p className="rounded-xl bg-gray-50 p-4 text-sm text-gray-500">
-                  아직 학생 기록이 없어요
-                </p>
-              ) : insight.stuck_concepts.length === 0 ? (
-                <p className="rounded-xl bg-gray-50 p-4 text-sm text-gray-500">
-                  많이 막힌 개념이 없어요
-                </p>
-              ) : (
-                <ol className="space-y-2">
-                  {insight.stuck_concepts.slice(0, 3).map((concept, idx) => (
-                    <li
-                      key={concept}
-                      className="flex items-center gap-2.5 rounded-xl bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900"
-                    >
-                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-violet-100 text-xs font-bold text-violet-800">
-                        {idx + 1}
-                      </span>
-                      <span className="font-medium">{concept}</span>
-                    </li>
-                  ))}
-                </ol>
-              )}
+              <p className="rounded-xl bg-gray-50 p-4 text-sm text-gray-500">
+                반 현황은 {formatInsightAtKst(data.insight_at)}에 만들어져요
+              </p>
             </section>
+          ) : (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <section className="space-y-3 rounded-2xl border border-gray-200 bg-white p-5">
+                <div className="flex items-center gap-2">
+                  <h2 className="text-base font-bold text-gray-900">
+                    많이 막힌 개념
+                  </h2>
+                  <AiBadge variant="reference" />
+                </div>
 
-            <section className="space-y-3 rounded-2xl border border-gray-200 bg-white p-5">
-              <div className="flex items-center gap-2">
-                <h2 className="text-base font-bold text-gray-900">
-                  다음 수업 제안
-                </h2>
-                <AiBadge variant="reference" />
-              </div>
+                {!insight.has_activity ? (
+                  <p className="rounded-xl bg-gray-50 p-4 text-sm text-gray-500">
+                    아직 학생 기록이 없어요
+                  </p>
+                ) : insight.stuck_concepts.length === 0 ? (
+                  <p className="rounded-xl bg-gray-50 p-4 text-sm text-gray-500">
+                    많이 막힌 개념이 없어요
+                  </p>
+                ) : (
+                  <ol className="space-y-2">
+                    {insight.stuck_concepts.slice(0, 3).map((concept, idx) => (
+                      <li
+                        key={concept}
+                        className="flex items-center gap-2.5 rounded-xl bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900"
+                      >
+                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-violet-100 text-xs font-bold text-violet-800">
+                          {idx + 1}
+                        </span>
+                        <span className="font-medium">{concept}</span>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </section>
 
-              {!hasActivity ? (
-                <p className="rounded-xl bg-gray-50 p-4 text-sm text-gray-500">
-                  아직 학생 기록이 없어요
-                </p>
-              ) : (
-                <p className="whitespace-pre-wrap rounded-xl bg-gray-50 p-4 text-sm leading-relaxed text-gray-800">
-                  {insight.suggestion || "–"}
-                </p>
-              )}
-            </section>
-          </div>
+              <section className="space-y-3 rounded-2xl border border-gray-200 bg-white p-5">
+                <div className="flex items-center gap-2">
+                  <h2 className="text-base font-bold text-gray-900">
+                    다음 수업 제안
+                  </h2>
+                  <AiBadge variant="reference" />
+                </div>
+
+                {!insight.has_activity ? (
+                  <p className="rounded-xl bg-gray-50 p-4 text-sm text-gray-500">
+                    아직 학생 기록이 없어요
+                  </p>
+                ) : (
+                  <p className="whitespace-pre-wrap rounded-xl bg-gray-50 p-4 text-sm leading-relaxed text-gray-800">
+                    {insight.suggestion || "–"}
+                  </p>
+                )}
+              </section>
+            </div>
+          )}
 
           {/* T2-03 학생별 현황표 & T2-05 학생별 선생님 코멘트 (AI 표시 없음) */}
           <section className="space-y-3 rounded-2xl border border-gray-200 bg-white p-5">
