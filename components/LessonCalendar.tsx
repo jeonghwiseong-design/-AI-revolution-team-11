@@ -82,17 +82,17 @@ function DefaultTeacherCard({
 
   const inner = (
     <div className="flex flex-col gap-1 text-left">
-      <div className="flex items-center justify-between gap-1">
-        <span className="truncate text-sm font-semibold text-gray-900">
+      <div className="flex flex-wrap items-center justify-between gap-x-1 gap-y-1">
+        <span className="min-w-0 truncate text-sm font-semibold text-gray-900">
           {item.class_name}
         </span>
         <span
-          className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${status.badgeClass}`}
+          className={`shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold ${status.badgeClass}`}
         >
           {status.label}
         </span>
       </div>
-      <span className="text-xs text-gray-600">{timeText}</span>
+      <span className="whitespace-nowrap text-xs text-gray-600">{timeText}</span>
     </div>
   );
 
@@ -101,7 +101,7 @@ function DefaultTeacherCard({
       <button
         type="button"
         onClick={() => onSelect(item)}
-        className="w-full rounded-xl bg-gray-50 p-2.5 text-left transition hover:bg-blue-50"
+        className="w-full min-w-0 overflow-hidden rounded-xl bg-gray-50 p-2.5 text-left transition hover:bg-blue-50 lg:p-2"
       >
         {inner}
       </button>
@@ -109,7 +109,7 @@ function DefaultTeacherCard({
   }
 
   return (
-    <div className="rounded-xl bg-gray-50 p-2.5">
+    <div className="min-w-0 overflow-hidden rounded-xl bg-gray-50 p-2.5 lg:p-2">
       {inner}
     </div>
   );
@@ -137,24 +137,24 @@ function DefaultStudentCard({
 
   const inner = (
     <div className="flex flex-col gap-1 text-left">
-      <div className="flex items-center justify-between gap-2">
-        <span className="truncate text-sm font-semibold text-gray-900">
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+        <span className="min-w-0 truncate text-sm font-semibold text-gray-900">
           {title}
         </span>
         <span
-          className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${meta.badgeClass}`}
+          className={`shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold ${meta.badgeClass}`}
         >
           {meta.label}
         </span>
       </div>
-      <span className="text-xs text-gray-600">{timeText}</span>
+      <span className="whitespace-nowrap text-xs text-gray-600">{timeText}</span>
       {item.status === "reflect" && (
-        <span className="text-xs font-medium text-violet-700">
+        <span className="break-keep text-xs font-medium leading-snug text-violet-700">
           회고 마감 {deadlineText}
         </span>
       )}
       {showNotRecordedNotice && (
-        <span className="text-xs text-gray-600">
+        <span className="break-keep text-xs leading-snug text-gray-600">
           선생님이 아직 수업 기록을 쓰지 않았어요
         </span>
       )}
@@ -166,7 +166,7 @@ function DefaultStudentCard({
       <button
         type="button"
         onClick={() => onSelect(item)}
-        className="w-full rounded-xl bg-gray-50 p-3 text-left transition hover:bg-blue-50"
+        className="w-full min-w-0 overflow-hidden rounded-xl bg-gray-50 p-3 text-left transition hover:bg-blue-50"
       >
         {inner}
       </button>
@@ -174,7 +174,7 @@ function DefaultStudentCard({
   }
 
   return (
-    <div className="rounded-xl bg-gray-50 p-3">
+    <div className="min-w-0 overflow-hidden rounded-xl bg-gray-50 p-3">
       {inner}
     </div>
   );
@@ -249,12 +249,11 @@ export default function LessonCalendar(props: LessonCalendarProps) {
         </div>
       </div>
 
-      {/* PC(7열) 요일 머리글 — 학생 화면(모바일)에서는 각 날짜 칸 안에 요일을 함께 표시 */}
+      {/* 선생님 PC(7열) 요일 머리글. 학생 화면은 휴대폰 크기 기준이라 폭과 상관없이
+          날짜를 세로 목록으로 보여 주고, 요일은 각 날짜 칸 안에 함께 표시 */}
       <div
         className={
-          props.mode === "teacher"
-            ? "hidden grid-cols-7 gap-2 md:grid"
-            : "hidden grid-cols-7 gap-2 sm:grid"
+          props.mode === "teacher" ? "hidden grid-cols-7 gap-2 lg:grid" : "hidden"
         }
       >
         {WEEKDAY_LABELS.map((label) => (
@@ -280,8 +279,8 @@ export default function LessonCalendar(props: LessonCalendarProps) {
             key={row[0] ?? weekIdx}
             className={
               props.mode === "teacher"
-                ? "grid grid-cols-1 gap-2 md:grid-cols-7"
-                : "grid grid-cols-1 gap-2 sm:grid-cols-7"
+                ? "grid grid-cols-1 gap-2 lg:grid-cols-7"
+                : "grid grid-cols-1 gap-2"
             }
           >
             {row.map((day) => {
@@ -293,37 +292,38 @@ export default function LessonCalendar(props: LessonCalendarProps) {
               return (
                 <div
                   key={day}
-                  className={`flex flex-col gap-2 rounded-2xl p-3 ${
-                    // 휴대폰(1열)에서는 수업 없는 날을 낮게 접어 한눈에 보이게 함
+                  className={`flex min-w-0 flex-col gap-2 rounded-2xl p-3 ${
+                    // 세로 목록(1열)에서는 수업 없는 날을 낮게 접어 한눈에 보이게 함.
+                    // 선생님 7열에서는 칸이 좁으므로 안쪽 여백을 줄임
                     dayItems.length > 0
                       ? "min-h-24"
                       : props.mode === "teacher"
-                        ? "md:min-h-24"
-                        : "sm:min-h-24"
-                  } ${
+                        ? "lg:min-h-24"
+                        : ""
+                  } ${props.mode === "teacher" ? "lg:p-2.5" : ""} ${
                     isToday ? "bg-white ring-2 ring-blue-500" : "bg-white"
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-1">
+                  <div className="flex flex-wrap items-center justify-between gap-1">
                     <span
-                      className={`text-xs font-semibold ${
+                      className={`whitespace-nowrap text-xs font-semibold ${
                         isToday ? "text-blue-600" : "text-gray-700"
                       }`}
                     >
                       {formatKstDay(day)}
                     </span>
                     {isToday && (
-                      <span className="rounded-full bg-blue-500 px-2 py-0.5 text-[10px] font-semibold text-white">
+                      <span className="whitespace-nowrap rounded-full bg-blue-500 px-2 py-0.5 text-[10px] font-semibold text-white">
                         오늘
                       </span>
                     )}
                   </div>
 
                   {dayItems.length > 0 && (
-                    <div className="flex flex-col gap-1.5">
+                    <div className="flex min-w-0 flex-col gap-1.5">
                       {props.mode === "teacher"
                         ? (dayItems as TeacherCalendarItem[]).map((item) => (
-                            <div key={`${item.class_id}-${item.lesson_date}`}>
+                            <div key={`${item.class_id}-${item.lesson_date}`} className="min-w-0">
                               {props.renderLesson ? (
                                 props.renderLesson(item)
                               ) : (
@@ -335,7 +335,7 @@ export default function LessonCalendar(props: LessonCalendarProps) {
                             </div>
                           ))
                         : (dayItems as StudentCalendarItem[]).map((item) => (
-                            <div key={`${item.class_id}-${item.lesson_date}`}>
+                            <div key={`${item.class_id}-${item.lesson_date}`} className="min-w-0">
                               {props.renderLesson ? (
                                 props.renderLesson(item)
                               ) : (
