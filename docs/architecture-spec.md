@@ -515,7 +515,7 @@ RLS는 "누가 어떤 행을 읽고 쓸 수 있는지"를 DB가 직접 검사하
 | `getTeacherCalendar(from, to)` | T0 | 시간표로 계산한 내 반들의 수업 + 수업별 끝남·기록·현황 여부. 현황 = class_insights 행이 있음 (T0-03 버튼 상태용) |
 | `getLessonRecord(classId, date)` | T1 | 그 날 수업 기록 읽기. 기록 전이면 빈 값 |
 | `saveLessonRecord(classId, date, record)` | T1 | 수업 기록 저장(topic, content, homework, points). 처음이면 lessons 행을 만들고, 있으면 수정. 숙제 마감일·마감 시각은 DB가 계산 |
-| `getInsight(lessonId)` | T2 | class_insights + `get_lesson_overview` 결과(대상 학생별 현황, 이름 포함) + 학생별 코멘트 |
+| `getInsight(lessonId)` | T2 | class_insights + `get_lesson_overview` 결과(대상 학생별 현황, 이름 포함) + 학생별 코멘트 + 수업의 반 현황 생성 시각(insight_at) |
 | `getStudentLessonDetail(lessonId, studentId)` | T2-03 | 학생 팝업용 계획·회고 내용 (`get_student_lesson_detail`) |
 | `saveTeacherComment(lessonId, studentId, comment)` | T2-05 | 선생님 코멘트 저장·수정 |
 | `getMyClasses()` | T3 | 내 반 목록, 시간표, 초대 코드 |
@@ -749,3 +749,4 @@ main 브랜치는 항상 실행되는 상태로 유지합니다. 작업은 기�
 | 2026.12.08 | 2장 요청 경로: 로그인·가입·로그아웃(supabase.auth)만 화면에서 직접 부르는 예외 추가 (#81) |
 | 2026.12.10 | /api/ai/review: 대화가 없는데 message가 있으면 INVALID_INPUT (대화는 항상 AI의 정리 질문으로 시작) |
 | 2026.12.10 | 4장 빈 상태 문구에 T2 '반 현황은 {M월 D일 HH:mm}에 만들어져요'(생성 전)·'많이 막힌 개념이 없어요'(T2-02 막힌 개념 0개) 추가. /api/ai/hint: 같은 문제에 힌트를 동시에 요청해 충돌하면 SERVER_ERROR 대신 LOCKED (#100) |
+| 2026.12.11 | 8장 lib/db 함수: getInsight가 수업의 반 현황 생성 시각(insight_at)도 돌려줌. T2 생성 전 문구 '반 현황은 {M월 D일 HH:mm}에 만들어져요' 표시용 (#103) |

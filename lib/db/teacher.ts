@@ -10,6 +10,7 @@ import type {
   Profile,
   StudentLessonDetail,
   TeacherComment,
+  TimestampString,
 } from "@/types/database";
 import { createClient } from "@/lib/supabase/client";
 import { hasEnded, lessonsFromSchedules, toKstDate } from "@/lib/utils/time";
@@ -142,27 +143,32 @@ export interface InsightView {
   overview: LessonOverview;
   /** T2-05 학생별 코멘트: 학생 id → 코멘트 */
   comments: Record<string, TeacherComment>;
+  /** 반 현황 생성 시각(lessons.insight_at). insight가 null일 때 '반 현황은 {M월 D일 HH:mm}에 만들어져요'에 씀 */
+  insight_at: TimestampString;
 }
 
 /** T2 반 학습 현황 */
 export async function getInsight(lessonId: string): Promise<InsightView> {
   const supabase = createClient();
   const fallback = "반 학습 현황을 불러오지 못했어요";
-  const [insight, overview, comments] = await Promise.all([
+  const [insight, overview, comments, lesson] = await Promise.all([
     supabase.from("class_insights").select("*").eq("lesson_id", lessonId).maybeSingle(),
     supabase.rpc("get_lesson_overview", { p_lesson_id: lessonId }),
     supabase.from("teacher_comments").select("*").eq("lesson_id", lessonId),
+    supabase.from("lessons").select("insight_at").eq("id", lessonId).maybeSingle(),
   ]);
   if (insight.error) throw toError(insight.error, fallback);
   if (overview.error) throw toError(overview.error, fallback);
   if (comments.error) throw toError(comments.error, fallback);
-  // get_lesson_overview는 그 반 선생님이 아니거나 없는 수업이면 null
-  if (!overview.data) throw new Error("이 수업의 현황을 볼 수 없어요");
+  if (lesson.error) throw toError(lesson.error, fallback);
+  // get_lesson_overview는 그 반 선생님이 아니거나 없는 수업이면 null. lessons도 RLS로 그 반 선생님만 읽힘
+  if (!overview.data || !lesson.data) throw new Error("이 수업의 현황을 볼 수 없어요");
 
   return {
     insight: (insight.data as ClassInsight | null) ?? null,
     overview: overview.data as LessonOverview,
     comments: Object.fromEntries(((comments.data ?? []) as TeacherComment[]).map((c) => [c.student_id, c])),
+    insight_at: (lesson.data as Pick<Lesson, "insight_at">).insight_at,
   };
 }
 
