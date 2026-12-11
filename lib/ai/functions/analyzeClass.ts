@@ -8,6 +8,7 @@ import { mock } from "@/lib/ai/mock";
 import { INSTRUCTIONS, MAX_TOKENS, SCHEMAS } from "@/lib/ai/prompts";
 import { validate } from "@/lib/ai/validate";
 import { generateJson } from "@/lib/ai/callModel";
+import { CLASS_ANALYSIS_RULES } from "@/lib/ai/rules";
 
 export async function analyzeClass(input: AnalyzeClassInput): Promise<AnalyzeClassOutput> {
   if (isMockMode) return mock.analyzeClass(input);
@@ -19,5 +20,6 @@ export async function analyzeClass(input: AnalyzeClassInput): Promise<AnalyzeCla
     maxTokens: MAX_TOKENS.analyzeClass,
     outputSchema: SCHEMAS.analyzeClass,
     validate: validate.analyzeClass,
+    extraRules: CLASS_ANALYSIS_RULES,
   });
 }
