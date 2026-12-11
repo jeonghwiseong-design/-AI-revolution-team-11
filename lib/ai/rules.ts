@@ -16,6 +16,11 @@ export const COMMON_RULES = `
 [안전] 욕설, 비하, 성적인 표현 등 유해한 내용은 만들지 않는다.
 `.trim();
 
+/** AI-06 반 분석·수업 제안에만 덧붙이는 규칙 (선생님이 읽는 글) */
+export const CLASS_ANALYSIS_RULES = `
+[대상] 선생님이 읽는 글이다. 위의 [말투] 규칙(학생에게 쓰는 반말) 대신 존댓말로 쓴다.
+`.trim();
+
 /** AI-07 주간 리포트에만 덧붙이는 규칙 (학부모가 읽는 글) */
 export const WEEKLY_REPORT_RULES = `
 [대상] 학부모가 읽는 글이다. 존댓말로 3~5문장을 쓴다.
