@@ -124,6 +124,7 @@ export async function generateJson<O>({
   const messages: Anthropic.MessageParam[] = [{ role: "user", content: userContent }];
 
   // JSON 받기 → 모양 검사 → 유해 표현 거르기 → 틀리면 한 번 더(최대 2번).
+  let unsafe = false;
   for (let attempt = 0; attempt < 2; attempt++) {
     const text = await callRaw(model, system, messages, maxTokens, outputSchema);
     let parsed: unknown;
@@ -132,13 +133,23 @@ export async function generateJson<O>({
     } catch {
       continue;
     }
-    if (validate(parsed)) {
-      if (!passesSafetyFilter(text)) {
-        // 명세서(§9)의 오류 코드는 AI_ERROR 하나로 통일한다.
-        throw new AiError("AI 답에 부적절한 내용이 있어 돌려줄 수 없어요.");
-      }
-      return parsed;
+    if (!validate(parsed)) continue;
+    // 화면에 나갈 글(JSON 안의 모든 문자열 값)만 모아 검사한다. 걸리면 한 번 다시 요청.
+    if (!passesSafetyFilter(collectStrings(parsed).join("\n"))) {
+      unsafe = true;
+      continue;
     }
+    return parsed;
   }
+  // 명세서(§9)대로 서버 API 응답은 AI_ERROR 하나. 아래 문구는 로그용 구분이다.
+  if (unsafe) throw new AiError("AI 답에 부적절한 내용이 있어 돌려줄 수 없어요.");
   throw new AiError("AI 응답 형식이 올바르지 않아요. 잠시 뒤 다시 시도해 주세요.");
+}
+
+/** JSON 값 안의 문자열을 전부 모은다 (키 이름은 빼고 값만) */
+function collectStrings(v: unknown): string[] {
+  if (typeof v === "string") return [v];
+  if (Array.isArray(v)) return v.flatMap(collectStrings);
+  if (v && typeof v === "object") return Object.values(v).flatMap(collectStrings);
+  return [];
 }
