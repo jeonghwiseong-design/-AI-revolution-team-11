@@ -7,7 +7,10 @@ import { AI_EFFORT } from "@/lib/ai/config";
 import { COMMON_RULES, passesSafetyFilter } from "@/lib/ai/rules";
 import type { ProblemImage } from "@/lib/ai/types";
 
-/** AI 호출 실패를 알리는 오류. 서버 API는 이 code로 AI_ERROR 응답을 만든다. */
+/**
+ * AI 호출 실패를 알리는 오류.
+ * code는 로그·디버그용 내부 구분값일 뿐이고, 서버 API가 화면에 돌려주는 오류는 항상 AI_ERROR다.
+ */
 export class AiError extends Error {
   code: string;
   constructor(message: string, code = "AI_ERROR") {
