@@ -15,13 +15,19 @@ export default function RoleHeader({ home, label }: { home: string; label: strin
   }
 
   return (
-    <header className="flex items-center justify-between border-b px-4 py-3">
-      <Link href={home} className="font-bold">
-        이음 <span className="text-sm font-normal text-gray-500">{label}</span>
-      </Link>
-      <button onClick={logout} className="rounded border px-3 py-1 text-sm">
-        로그아웃
-      </button>
+    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur">
+      <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-3">
+        <Link href={home} className="flex items-center gap-2">
+          <span className="text-xl font-extrabold tracking-tight text-blue-500">이음</span>
+          <span className="text-sm font-semibold text-gray-700">{label}</span>
+        </Link>
+        <button
+          onClick={logout}
+          className="rounded-lg px-2.5 py-1.5 text-sm font-medium text-gray-600 transition hover:bg-gray-100"
+        >
+          로그아웃
+        </button>
+      </div>
     </header>
   );
 }

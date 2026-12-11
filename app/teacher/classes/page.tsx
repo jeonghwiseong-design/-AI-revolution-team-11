@@ -276,11 +276,11 @@ export default function TeacherClassesPage() {
         <div>
           <Link
             href="/teacher"
-            className="text-xs font-medium text-gray-500 hover:text-gray-800"
+            className="text-xs font-medium text-gray-600 hover:text-gray-800"
           >
             ← 선생님 홈 (2주 달력)
           </Link>
-          <h1 className="mt-1 text-2xl font-bold text-gray-900">반 관리</h1>
+          <h1 className="mt-1 text-2xl font-extrabold text-gray-900">반 관리</h1>
           <p className="mt-0.5 text-sm text-gray-600">
             과목(수학)·학년(고2)은 고정이에요. 반을 만든 뒤 초대 코드를 학생에게
             전달해 주세요.
@@ -292,7 +292,7 @@ export default function TeacherClassesPage() {
             setCreateError(null);
             setShowCreateForm((prev) => !prev);
           }}
-          className="rounded-lg bg-gray-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-gray-800"
+          className="rounded-xl bg-blue-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-600"
         >
           {showCreateForm ? "닫기" : "반 만들기"}
         </button>
@@ -308,10 +308,10 @@ export default function TeacherClassesPage() {
       {showCreateForm && (
         <section
           aria-label="새 반 만들기"
-          className="rounded-2xl border border-gray-200 bg-white p-6"
+          className="rounded-3xl bg-white p-6"
         >
           <h2 className="text-base font-bold text-gray-900">새 반 만들기</h2>
-          <p className="mt-1 text-xs text-gray-500">
+          <p className="mt-1 text-xs text-gray-600">
             한 반은 하루에 수업 1번만 등록할 수 있으며, 만든 반의 정보·시간표는
             수정하거나 삭제할 수 없어요.
           </p>
@@ -332,7 +332,7 @@ export default function TeacherClassesPage() {
                 value={className}
                 onChange={(e) => setClassName(e.target.value)}
                 placeholder="예: 고2 수학A"
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 outline-none focus:border-gray-900"
+                className="w-full rounded-xl border border-transparent bg-gray-100 px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500 focus:bg-white"
               />
             </div>
 
@@ -345,7 +345,7 @@ export default function TeacherClassesPage() {
                   type="button"
                   disabled={schedules.length >= 7}
                   onClick={handleAddScheduleRow}
-                  className="rounded-lg border border-gray-300 px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-xl bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700 transition hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   + 요일 추가
                 </button>
@@ -355,7 +355,7 @@ export default function TeacherClassesPage() {
                 {schedules.map((row, idx) => (
                   <div
                     key={row.id}
-                    className="flex flex-wrap items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 p-2.5"
+                    className="flex flex-wrap items-center gap-2 rounded-2xl bg-gray-50 p-2.5"
                   >
                     <select
                       aria-label={`수업 ${idx + 1} 요일`}
@@ -367,7 +367,7 @@ export default function TeacherClassesPage() {
                           Number(e.target.value),
                         )
                       }
-                      className="rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-sm text-gray-900"
+                      className="rounded-xl bg-gray-100 px-2.5 py-1.5 text-sm text-gray-900"
                     >
                       {WEEKDAY_OPTIONS.map((opt) => (
                         <option key={opt.value} value={opt.value}>
@@ -388,9 +388,9 @@ export default function TeacherClassesPage() {
                           e.target.value,
                         )
                       }
-                      className="rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-sm text-gray-900"
+                      className="rounded-xl bg-gray-100 px-2.5 py-1.5 text-sm text-gray-900"
                     />
-                    <span className="text-sm text-gray-500">~</span>
+                    <span className="text-sm text-gray-600">~</span>
                     <input
                       aria-label={`수업 ${idx + 1} 끝나는 시각`}
                       type="time"
@@ -399,14 +399,14 @@ export default function TeacherClassesPage() {
                       onChange={(e) =>
                         handleChangeSchedule(row.id, "end_time", e.target.value)
                       }
-                      className="rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-sm text-gray-900"
+                      className="rounded-xl bg-gray-100 px-2.5 py-1.5 text-sm text-gray-900"
                     />
 
                     {schedules.length > 1 && (
                       <button
                         type="button"
                         onClick={() => handleRemoveScheduleRow(row.id)}
-                        className="ml-auto rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-xs text-gray-600 hover:bg-gray-100"
+                        className="ml-auto rounded-xl bg-gray-100 px-2.5 py-1 text-xs text-gray-600 transition hover:bg-gray-200"
                       >
                         빼기
                       </button>
@@ -432,14 +432,14 @@ export default function TeacherClassesPage() {
                   setCreateError(null);
                   setShowCreateForm(false);
                 }}
-                className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                className="rounded-xl bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-200"
               >
                 취소
               </button>
               <button
                 type="submit"
                 disabled={creating}
-                className="rounded-lg bg-gray-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-xl bg-blue-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {creating ? "만드는 중…" : "반 만들기 완료"}
               </button>
@@ -475,12 +475,12 @@ export default function TeacherClassesPage() {
           )}
 
           {loadingClasses ? (
-            <div className="rounded-2xl border border-gray-200 bg-white p-6 text-center text-sm text-gray-500">
+            <div className="rounded-3xl bg-white p-6 text-center text-sm text-gray-600">
               반 목록을 불러오는 중이에요…
             </div>
           ) : classes.length === 0 ? (
-            <div className="rounded-2xl border border-gray-200 bg-white p-6 text-center">
-              <p className="text-sm text-gray-500">아직 만든 반이 없어요</p>
+            <div className="rounded-3xl bg-white p-6 text-center">
+              <p className="text-sm text-gray-600">아직 만든 반이 없어요</p>
             </div>
           ) : (
             <ul className="space-y-3">
@@ -492,7 +492,7 @@ export default function TeacherClassesPage() {
                     key={cls.id}
                     className={`rounded-2xl border bg-white p-4 transition ${
                       isSelected
-                        ? "border-gray-900 ring-1 ring-gray-900"
+                        ? "border-blue-500 ring-1 ring-blue-500"
                         : "border-gray-200"
                     }`}
                   >
@@ -510,9 +510,9 @@ export default function TeacherClassesPage() {
                         </p>
                       </button>
 
-                      <div className="flex items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-3 py-1.5">
+                      <div className="flex items-center gap-2 rounded-2xl bg-gray-50 px-3 py-1.5">
                         <div className="text-right">
-                          <span className="block text-[10px] font-medium text-gray-500">
+                          <span className="block text-[10px] font-medium text-gray-600">
                             초대 코드
                           </span>
                           <span className="font-mono text-sm font-bold tracking-wider text-gray-900">
@@ -524,7 +524,7 @@ export default function TeacherClassesPage() {
                           onClick={() =>
                             handleCopyInviteCode(cls.id, cls.invite_code)
                           }
-                          className="rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-100"
+                          className="rounded-xl bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700 transition hover:bg-gray-200"
                         >
                           {isCopied ? "복사됨" : "복사"}
                         </button>
@@ -551,9 +551,9 @@ export default function TeacherClassesPage() {
         <section aria-label="반 학생 목록" className="space-y-3">
           <h2 className="text-base font-bold text-gray-900">반 학생 목록</h2>
 
-          <div className="rounded-2xl border border-gray-200 bg-white p-4">
+          <div className="rounded-3xl bg-white p-4">
             {!selectedClass ? (
-              <p className="py-6 text-center text-sm text-gray-500">
+              <p className="py-6 text-center text-sm text-gray-600">
                 왼쪽에서 반을 누르면 소속 학생 이름이 표시돼요.
               </p>
             ) : (
@@ -562,7 +562,7 @@ export default function TeacherClassesPage() {
                   <h3 className="text-sm font-bold text-gray-900">
                     {selectedClass.name}
                   </h3>
-                  <span className="text-xs font-medium text-gray-500">
+                  <span className="text-xs font-medium text-gray-600">
                     {loadingStudents ? "불러오는 중" : `${students.length}명`}
                   </span>
                 </div>
@@ -577,11 +577,11 @@ export default function TeacherClassesPage() {
                 )}
 
                 {loadingStudents ? (
-                  <p className="py-4 text-center text-sm text-gray-500">
+                  <p className="py-4 text-center text-sm text-gray-600">
                     학생 목록을 불러오는 중이에요…
                   </p>
                 ) : students.length === 0 ? (
-                  <p className="py-4 text-center text-sm text-gray-500">
+                  <p className="py-4 text-center text-sm text-gray-600">
                     아직 등록된 학생이 없어요
                   </p>
                 ) : (

@@ -209,19 +209,19 @@ export default function ParentConsentPage() {
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-6 py-8">
       {step === "loading" && (
-        <div className="rounded-2xl border border-gray-200 bg-white p-6 text-center text-sm text-gray-500">
+        <div className="rounded-3xl bg-white p-6 text-center text-sm text-gray-600">
           연결·동의 상태를 확인하는 중이에요…
         </div>
       )}
 
       {/* P1-01: 자녀 연결 코드 입력 */}
       {step === "link" && (
-        <section className="space-y-5 rounded-2xl border border-gray-200 bg-white p-6">
+        <section className="space-y-5 rounded-3xl bg-white p-6">
           <div className="space-y-1">
             <p className="text-xs font-semibold text-violet-700">
               1단계 · 자녀 연결
             </p>
-            <h1 className="text-xl font-bold text-gray-900">
+            <h1 className="text-2xl font-extrabold text-gray-900">
               자녀 연결 코드를 입력해 주세요
             </h1>
             <p className="text-sm text-gray-600">
@@ -246,7 +246,7 @@ export default function ParentConsentPage() {
                 value={linkCode}
                 onChange={(e) => setLinkCode(e.target.value.toUpperCase())}
                 placeholder="6자리 코드 입력"
-                className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-center font-mono text-base tracking-widest uppercase text-gray-900 outline-none focus:border-gray-900"
+                className="w-full rounded-xl border border-transparent bg-gray-100 px-3 py-3 text-center font-mono text-base tracking-widest uppercase text-gray-900 outline-none focus:border-blue-500 focus:bg-white"
               />
             </div>
 
@@ -262,7 +262,7 @@ export default function ParentConsentPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full rounded-lg bg-gray-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
+              className="w-full rounded-xl bg-blue-500 px-4 py-3.5 text-sm font-semibold text-white transition hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {submitting ? "연결 중…" : "자녀 연결하고 다음으로"}
             </button>
@@ -272,12 +272,12 @@ export default function ParentConsentPage() {
 
       {/* P1-02 법정대리인 필수 동의 + P1-03 AI 개선 활용 선택 동의 */}
       {step === "consent" && (
-        <section className="space-y-5 rounded-2xl border border-gray-200 bg-white p-6">
+        <section className="space-y-5 rounded-3xl bg-white p-6">
           <div className="space-y-1">
             <p className="text-xs font-semibold text-violet-700">
               2단계 · 법정대리인 동의
             </p>
-            <h1 className="text-xl font-bold text-gray-900">
+            <h1 className="text-2xl font-extrabold text-gray-900">
               법정대리인 동의가 필요해요
             </h1>
             <p className="text-sm text-gray-600">
@@ -313,12 +313,12 @@ export default function ParentConsentPage() {
           )}
 
           <form onSubmit={handleConsentSubmit} className="space-y-3">
-            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-gray-200 p-3.5 hover:bg-gray-50">
+            <label className="flex cursor-pointer items-start gap-3 rounded-2xl bg-gray-50 p-3.5 hover:bg-gray-100">
               <input
                 type="checkbox"
                 checked={guardianAgreed}
                 onChange={(e) => setGuardianAgreed(e.target.checked)}
-                className="mt-0.5 h-4 w-4 accent-gray-900"
+                className="mt-0.5 h-4 w-4 accent-blue-500"
               />
               <span className="text-sm text-gray-800">
                 <strong className="block font-semibold text-gray-900">
@@ -331,12 +331,12 @@ export default function ParentConsentPage() {
               </span>
             </label>
 
-            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-gray-200 p-3.5 hover:bg-gray-50">
+            <label className="flex cursor-pointer items-start gap-3 rounded-2xl bg-gray-50 p-3.5 hover:bg-gray-100">
               <input
                 type="checkbox"
                 checked={overseasTransferAgreed}
                 onChange={(e) => setOverseasTransferAgreed(e.target.checked)}
-                className="mt-0.5 h-4 w-4 accent-gray-900"
+                className="mt-0.5 h-4 w-4 accent-blue-500"
               />
               <span className="text-sm text-gray-800">
                 <strong className="block font-semibold text-gray-900">
@@ -350,12 +350,12 @@ export default function ParentConsentPage() {
               </span>
             </label>
 
-            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-gray-200 p-3.5 hover:bg-gray-50">
+            <label className="flex cursor-pointer items-start gap-3 rounded-2xl bg-gray-50 p-3.5 hover:bg-gray-100">
               <input
                 type="checkbox"
                 checked={aiImprovementAgreed}
                 onChange={(e) => setAiImprovementAgreed(e.target.checked)}
-                className="mt-0.5 h-4 w-4 accent-gray-900"
+                className="mt-0.5 h-4 w-4 accent-blue-500"
               />
               <span className="text-sm text-gray-800">
                 <strong className="block font-semibold text-gray-900">
@@ -382,7 +382,7 @@ export default function ParentConsentPage() {
               disabled={
                 submitting || !guardianAgreed || !overseasTransferAgreed
               }
-              className="w-full rounded-lg bg-gray-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
+              className="w-full rounded-xl bg-blue-500 px-4 py-3.5 text-sm font-semibold text-white transition hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {submitting ? "저장 중…" : "동의 완료하고 시작하기"}
             </button>

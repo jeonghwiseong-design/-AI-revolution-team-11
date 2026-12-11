@@ -99,7 +99,7 @@ export default function TeacherHomePage() {
     <main className="mx-auto w-full max-w-6xl space-y-6 px-6 py-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">수업 달력</h1>
+          <h1 className="text-2xl font-extrabold text-gray-900">수업 달력</h1>
           <p className="mt-1 text-sm text-gray-600">
             수업을 누르면 수업 기록하기와 반 학습 현황으로 이동할 수 있어요.
           </p>
@@ -130,7 +130,7 @@ export default function TeacherHomePage() {
       <div className="flex justify-end border-t border-gray-200 pt-4">
         <Link
           href="/teacher/classes"
-          className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-800 transition hover:bg-gray-50"
+          className="rounded-xl bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-800 transition hover:bg-gray-200"
         >
           반 관리
         </Link>
@@ -147,7 +147,7 @@ export default function TeacherHomePage() {
           }}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
         >
-          <div className="w-full max-w-md space-y-4 rounded-2xl border border-gray-200 bg-white p-6 shadow-lg">
+          <div className="w-full max-w-md space-y-4 rounded-3xl bg-white p-6 shadow-lg">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 className="text-lg font-bold text-gray-900">
@@ -162,7 +162,7 @@ export default function TeacherHomePage() {
               <button
                 type="button"
                 onClick={() => setSelectedLesson(null)}
-                className="rounded-lg border border-gray-300 px-3 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50"
+                className="rounded-xl bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700 transition hover:bg-gray-200"
               >
                 닫기
               </button>
@@ -183,7 +183,7 @@ export default function TeacherHomePage() {
                     `/teacher/record/${selectedLesson.class_id}/${selectedLesson.lesson_date}`,
                   );
                 }}
-                className="rounded-lg bg-gray-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500"
+                className="rounded-xl bg-blue-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-600 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-600"
               >
                 {getRecordButtonLabel(selectedLesson)}
               </button>
@@ -197,7 +197,7 @@ export default function TeacherHomePage() {
                     `/teacher/lessons/${selectedLesson.lesson_id}/insight`,
                   );
                 }}
-                className="rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-900 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:border-gray-200 disabled:bg-gray-100 disabled:text-gray-400"
+                className="rounded-xl bg-gray-100 px-4 py-2.5 text-sm font-semibold text-gray-900 transition hover:bg-gray-200 disabled:cursor-not-allowed disabled:border-gray-200 disabled:bg-gray-100 disabled:text-gray-600"
               >
                 반 학습 현황
               </button>

@@ -23,12 +23,12 @@ const STUDENT_STATUS_META: Record<
   StudentLessonStatus,
   { label: string; badgeClass: string }
 > = {
-  locked: { label: "잠금", badgeClass: "bg-gray-100 text-gray-500" },
+  locked: { label: "잠금", badgeClass: "bg-gray-100 text-gray-600" },
   plan: { label: "계획 전", badgeClass: "bg-amber-100 text-amber-800" },
   review: { label: "복습 중", badgeClass: "bg-blue-100 text-blue-800" },
   reflect: { label: "회고 남음", badgeClass: "bg-violet-100 text-violet-800" },
   done: { label: "완료", badgeClass: "bg-emerald-100 text-emerald-800" },
-  closed: { label: "마감", badgeClass: "bg-gray-200 text-gray-600" },
+  closed: { label: "마감", badgeClass: "bg-gray-200 text-gray-700" },
 };
 
 interface BaseProps {
@@ -87,7 +87,7 @@ function DefaultTeacherCard({
           {item.class_name}
         </span>
         <span
-          className={`shrink-0 rounded px-1.5 py-0.5 text-[11px] font-medium ${status.badgeClass}`}
+          className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${status.badgeClass}`}
         >
           {status.label}
         </span>
@@ -101,7 +101,7 @@ function DefaultTeacherCard({
       <button
         type="button"
         onClick={() => onSelect(item)}
-        className="w-full rounded-lg border border-gray-200 bg-white p-2 text-left transition hover:border-gray-400 hover:bg-gray-50"
+        className="w-full rounded-xl bg-gray-50 p-2.5 text-left transition hover:bg-blue-50"
       >
         {inner}
       </button>
@@ -109,7 +109,7 @@ function DefaultTeacherCard({
   }
 
   return (
-    <div className="rounded-lg border border-gray-200 bg-white p-2">
+    <div className="rounded-xl bg-gray-50 p-2.5">
       {inner}
     </div>
   );
@@ -142,7 +142,7 @@ function DefaultStudentCard({
           {title}
         </span>
         <span
-          className={`shrink-0 rounded px-1.5 py-0.5 text-[11px] font-medium ${meta.badgeClass}`}
+          className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${meta.badgeClass}`}
         >
           {meta.label}
         </span>
@@ -154,7 +154,7 @@ function DefaultStudentCard({
         </span>
       )}
       {showNotRecordedNotice && (
-        <span className="text-xs text-gray-500">
+        <span className="text-xs text-gray-600">
           선생님이 아직 수업 기록을 쓰지 않았어요
         </span>
       )}
@@ -166,7 +166,7 @@ function DefaultStudentCard({
       <button
         type="button"
         onClick={() => onSelect(item)}
-        className="w-full rounded-lg border border-gray-200 bg-white p-2.5 text-left transition hover:border-gray-400 hover:bg-gray-50"
+        className="w-full rounded-xl bg-gray-50 p-3 text-left transition hover:bg-blue-50"
       >
         {inner}
       </button>
@@ -174,7 +174,7 @@ function DefaultStudentCard({
   }
 
   return (
-    <div className="rounded-lg border border-gray-200 bg-gray-50 p-2.5">
+    <div className="rounded-xl bg-gray-50 p-3">
       {inner}
     </div>
   );
@@ -220,29 +220,29 @@ export default function LessonCalendar(props: LessonCalendarProps) {
       className="w-full space-y-3"
     >
       {/* 상단 기간 표시 및 앞뒤 이동 */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2.5">
-        <p className="text-sm font-semibold text-gray-900">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white px-4 py-3">
+        <p className="text-base font-bold text-gray-900">
           {formatKstDay(currentStart)} ~ {formatKstDay(endDate)}
         </p>
         <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={() => movePeriod(-totalDays)}
-            className="rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50"
+            className="rounded-xl bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700 transition hover:bg-gray-200"
           >
             이전 {stepLabel}
           </button>
           <button
             type="button"
             onClick={moveToThisWeek}
-            className="rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50"
+            className="rounded-xl bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700 transition hover:bg-gray-200"
           >
             이번 주
           </button>
           <button
             type="button"
             onClick={() => movePeriod(totalDays)}
-            className="rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50"
+            className="rounded-xl bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700 transition hover:bg-gray-200"
           >
             다음 {stepLabel}
           </button>
@@ -260,7 +260,7 @@ export default function LessonCalendar(props: LessonCalendarProps) {
         {WEEKDAY_LABELS.map((label) => (
           <div
             key={label}
-            className="py-1 text-center text-xs font-semibold text-gray-500"
+            className="py-1 text-center text-xs font-semibold text-gray-600"
           >
             {label}
           </div>
@@ -268,7 +268,7 @@ export default function LessonCalendar(props: LessonCalendarProps) {
       </div>
 
       {props.loading && (
-        <p className="py-2 text-center text-xs text-gray-500">
+        <p className="py-2 text-center text-xs text-gray-600">
           달력을 불러오는 중이에요…
         </p>
       )}
@@ -293,22 +293,27 @@ export default function LessonCalendar(props: LessonCalendarProps) {
               return (
                 <div
                   key={day}
-                  className={`flex min-h-24 flex-col gap-2 rounded-xl border p-2.5 ${
-                    isToday
-                      ? "border-violet-400 bg-violet-50/40"
-                      : "border-gray-200 bg-white"
+                  className={`flex flex-col gap-2 rounded-2xl p-3 ${
+                    // 휴대폰(1열)에서는 수업 없는 날을 낮게 접어 한눈에 보이게 함
+                    dayItems.length > 0
+                      ? "min-h-24"
+                      : props.mode === "teacher"
+                        ? "md:min-h-24"
+                        : "sm:min-h-24"
+                  } ${
+                    isToday ? "bg-white ring-2 ring-blue-500" : "bg-white"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-1">
                     <span
                       className={`text-xs font-semibold ${
-                        isToday ? "text-violet-700" : "text-gray-700"
+                        isToday ? "text-blue-600" : "text-gray-700"
                       }`}
                     >
                       {formatKstDay(day)}
                     </span>
                     {isToday && (
-                      <span className="rounded bg-violet-100 px-1.5 py-0.5 text-[10px] font-semibold text-violet-700">
+                      <span className="rounded-full bg-blue-500 px-2 py-0.5 text-[10px] font-semibold text-white">
                         오늘
                       </span>
                     )}

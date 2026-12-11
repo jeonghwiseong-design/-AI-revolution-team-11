@@ -183,19 +183,19 @@ export default function TeacherInsightPage() {
       <div>
         <Link
           href="/teacher"
-          className="text-xs font-medium text-gray-500 hover:text-gray-800"
+          className="text-xs font-medium text-gray-600 hover:text-gray-800"
         >
           ← 선생님 홈 (2주 달력)
         </Link>
-        <h1 className="mt-1 text-2xl font-bold text-gray-900">반 학습 현황</h1>
-        <p className="mt-1 text-xs text-gray-500">
+        <h1 className="mt-1 text-2xl font-extrabold text-gray-900">반 학습 현황</h1>
+        <p className="mt-1 text-xs text-gray-600">
           수업 날짜 전에 반에 들어왔고 반 현황 생성 시각 전에 학부모 동의가
           끝난 대상 학생만 집계돼요.
         </p>
       </div>
 
       {loading ? (
-        <div className="rounded-2xl border border-gray-200 bg-white p-6 text-center text-sm text-gray-500">
+        <div className="rounded-3xl bg-white p-6 text-center text-sm text-gray-600">
           반 학습 현황을 불러오는 중이에요…
         </div>
       ) : loadError ? (
@@ -212,15 +212,15 @@ export default function TeacherInsightPage() {
             aria-label="수업 요약"
             className="grid grid-cols-1 gap-4 sm:grid-cols-3"
           >
-            <div className="rounded-2xl border border-gray-200 bg-white p-5">
-              <p className="text-xs font-medium text-gray-500">계획 실행률</p>
+            <div className="rounded-3xl bg-white p-5">
+              <p className="text-xs font-medium text-gray-600">계획 실행률</p>
               <p className="mt-2 text-2xl font-bold text-gray-900">
                 {overview.plan_rate !== null ? `${overview.plan_rate}%` : "–"}
               </p>
             </div>
 
-            <div className="rounded-2xl border border-gray-200 bg-white p-5">
-              <p className="text-xs font-medium text-gray-500">복습 참여</p>
+            <div className="rounded-3xl bg-white p-5">
+              <p className="text-xs font-medium text-gray-600">복습 참여</p>
               <p className="mt-2 text-2xl font-bold text-gray-900">
                 {overview.target_count > 0
                   ? `${overview.review_count} / ${overview.target_count}명`
@@ -228,8 +228,8 @@ export default function TeacherInsightPage() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-gray-200 bg-white p-5">
-              <p className="text-xs font-medium text-gray-500">평균 이해도</p>
+            <div className="rounded-3xl bg-white p-5">
+              <p className="text-xs font-medium text-gray-600">평균 이해도</p>
               <p className="mt-2 text-2xl font-bold text-gray-900">
                 {overview.avg_understanding !== null
                   ? `${overview.avg_understanding.toFixed(1)} / 5점`
@@ -240,20 +240,20 @@ export default function TeacherInsightPage() {
 
           {/* T2-02 많이 막힌 개념 + T2-04 다음 수업 제안 ('AI·참고용') */}
           {insight === null ? (
-            <section className="space-y-3 rounded-2xl border border-gray-200 bg-white p-5">
+            <section className="space-y-3 rounded-3xl bg-white p-5">
               <div className="flex items-center gap-2">
                 <h2 className="text-base font-bold text-gray-900">
                   많이 막힌 개념 · 다음 수업 제안
                 </h2>
                 <AiBadge variant="reference" />
               </div>
-              <p className="rounded-xl bg-gray-50 p-4 text-sm text-gray-500">
+              <p className="rounded-xl bg-gray-50 p-4 text-sm text-gray-600">
                 반 현황은 {formatInsightAtKst(data.insight_at)}에 만들어져요
               </p>
             </section>
           ) : (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <section className="space-y-3 rounded-2xl border border-gray-200 bg-white p-5">
+              <section className="space-y-3 rounded-3xl bg-white p-5">
                 <div className="flex items-center gap-2">
                   <h2 className="text-base font-bold text-gray-900">
                     많이 막힌 개념
@@ -262,11 +262,11 @@ export default function TeacherInsightPage() {
                 </div>
 
                 {!insight.has_activity ? (
-                  <p className="rounded-xl bg-gray-50 p-4 text-sm text-gray-500">
+                  <p className="rounded-xl bg-gray-50 p-4 text-sm text-gray-600">
                     아직 학생 기록이 없어요
                   </p>
                 ) : insight.stuck_concepts.length === 0 ? (
-                  <p className="rounded-xl bg-gray-50 p-4 text-sm text-gray-500">
+                  <p className="rounded-xl bg-gray-50 p-4 text-sm text-gray-600">
                     많이 막힌 개념이 없어요
                   </p>
                 ) : (
@@ -286,7 +286,7 @@ export default function TeacherInsightPage() {
                 )}
               </section>
 
-              <section className="space-y-3 rounded-2xl border border-gray-200 bg-white p-5">
+              <section className="space-y-3 rounded-3xl bg-white p-5">
                 <div className="flex items-center gap-2">
                   <h2 className="text-base font-bold text-gray-900">
                     다음 수업 제안
@@ -295,7 +295,7 @@ export default function TeacherInsightPage() {
                 </div>
 
                 {!insight.has_activity ? (
-                  <p className="rounded-xl bg-gray-50 p-4 text-sm text-gray-500">
+                  <p className="rounded-xl bg-gray-50 p-4 text-sm text-gray-600">
                     아직 학생 기록이 없어요
                   </p>
                 ) : (
@@ -308,26 +308,26 @@ export default function TeacherInsightPage() {
           )}
 
           {/* T2-03 학생별 현황표 & T2-05 학생별 선생님 코멘트 (AI 표시 없음) */}
-          <section className="space-y-3 rounded-2xl border border-gray-200 bg-white p-5">
+          <section className="space-y-3 rounded-3xl bg-white p-5">
             <div>
               <h2 className="text-base font-bold text-gray-900">
                 학생별 현황 및 선생님 코멘트
               </h2>
-              <p className="mt-0.5 text-xs text-gray-500">
+              <p className="mt-0.5 text-xs text-gray-600">
                 학생 이름을 누르면 계획과 회고 내용을 확인할 수 있어요.
                 코멘트는 AI에 보내지 않고 주간 리포트에만 원문으로 전달돼요.
               </p>
             </div>
 
             {overview.students.length === 0 ? (
-              <p className="rounded-xl bg-gray-50 p-5 text-center text-sm text-gray-500">
+              <p className="rounded-xl bg-gray-50 p-5 text-center text-sm text-gray-600">
                 아직 학생 기록이 없어요
               </p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[680px] border-collapse text-left text-sm">
                   <thead>
-                    <tr className="border-b border-gray-200 text-xs font-semibold text-gray-500">
+                    <tr className="border-b border-gray-200 text-xs font-semibold text-gray-600">
                       <th className="py-2.5 pr-3">학생</th>
                       <th className="px-3 py-2.5">계획</th>
                       <th className="px-3 py-2.5">복습</th>
@@ -359,7 +359,7 @@ export default function TeacherInsightPage() {
                               className={`rounded px-2 py-0.5 font-medium ${
                                 student.planned
                                   ? "bg-emerald-100 text-emerald-800"
-                                  : "bg-gray-100 text-gray-500"
+                                  : "bg-gray-100 text-gray-600"
                               }`}
                             >
                               {student.planned ? "완료" : "미완료"}
@@ -370,7 +370,7 @@ export default function TeacherInsightPage() {
                               className={`rounded px-2 py-0.5 font-medium ${
                                 student.reviewed
                                   ? "bg-emerald-100 text-emerald-800"
-                                  : "bg-gray-100 text-gray-500"
+                                  : "bg-gray-100 text-gray-600"
                               }`}
                             >
                               {student.reviewed ? "완료" : "미완료"}
@@ -381,7 +381,7 @@ export default function TeacherInsightPage() {
                               className={`rounded px-2 py-0.5 font-medium ${
                                 student.reflected
                                   ? "bg-emerald-100 text-emerald-800"
-                                  : "bg-gray-100 text-gray-500"
+                                  : "bg-gray-100 text-gray-600"
                               }`}
                             >
                               {student.reflected ? "완료" : "미완료"}
@@ -413,10 +413,10 @@ export default function TeacherInsightPage() {
                                     setCommentDraft(e.target.value)
                                   }
                                   placeholder="학부모 주간 리포트에 전달할 코멘트를 적어 주세요 (최대 300자)"
-                                  className="w-full rounded-lg border border-gray-300 px-2.5 py-1.5 text-xs text-gray-900 outline-none focus:border-gray-900"
+                                  className="w-full rounded-xl border border-transparent bg-gray-100 px-2.5 py-1.5 text-xs text-gray-900 outline-none focus:border-blue-500 focus:bg-white"
                                 />
                                 <div className="flex items-center justify-between gap-2">
-                                  <span className="text-[11px] text-gray-500">
+                                  <span className="text-[11px] text-gray-600">
                                     {charLength(commentDraft)}/{COMMENT_MAX}자
                                   </span>
                                   <div className="flex gap-1.5">
@@ -426,14 +426,14 @@ export default function TeacherInsightPage() {
                                         setCommentError(null);
                                         setEditingStudentId(null);
                                       }}
-                                      className="rounded border border-gray-300 px-2.5 py-1 text-xs text-gray-700 hover:bg-gray-50"
+                                      className="rounded-lg bg-gray-100 px-2.5 py-1 text-xs text-gray-700 transition hover:bg-gray-200"
                                     >
                                       취소
                                     </button>
                                     <button
                                       type="submit"
                                       disabled={savingComment}
-                                      className="rounded bg-gray-900 px-2.5 py-1 text-xs font-semibold text-white hover:bg-gray-800 disabled:opacity-50"
+                                      className="rounded-lg bg-blue-500 px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-blue-600 disabled:opacity-50"
                                     >
                                       {savingComment ? "저장 중…" : "저장"}
                                     </button>
@@ -461,7 +461,7 @@ export default function TeacherInsightPage() {
                                     onClick={() =>
                                       handleStartEditComment(student.student_id)
                                     }
-                                    className="rounded border border-gray-300 bg-white px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50"
+                                    className="rounded-lg bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700 transition hover:bg-gray-200"
                                   >
                                     {savedComment
                                       ? "코멘트 수정"
@@ -473,7 +473,7 @@ export default function TeacherInsightPage() {
                                     </span>
                                   )}
                                   {savedComment && (
-                                    <span className="text-[11px] text-gray-400">
+                                    <span className="text-[11px] text-gray-500">
                                       {formatDateTimeKst(
                                         savedComment.updated_at,
                                       )}
@@ -505,27 +505,27 @@ export default function TeacherInsightPage() {
           }}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
         >
-          <div className="max-h-[85vh] w-full max-w-lg space-y-4 overflow-y-auto rounded-2xl border border-gray-200 bg-white p-6 shadow-lg">
+          <div className="max-h-[85vh] w-full max-w-lg space-y-4 overflow-y-auto rounded-3xl bg-white p-6 shadow-lg">
             <div className="flex items-center justify-between gap-2 border-b border-gray-100 pb-3">
               <div>
                 <h2 className="text-lg font-bold text-gray-900">
                   {selectedStudent.name} 학생 기록
                 </h2>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-gray-600">
                   계획과 회고 내용만 표시돼요 (AI 대화 원문 비공개).
                 </p>
               </div>
               <button
                 type="button"
                 onClick={handleCloseDetail}
-                className="rounded-lg border border-gray-300 px-3 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50"
+                className="rounded-xl bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700 transition hover:bg-gray-200"
               >
                 닫기
               </button>
             </div>
 
             {detailLoading ? (
-              <p className="py-6 text-center text-sm text-gray-500">
+              <p className="py-6 text-center text-sm text-gray-600">
                 학생 기록을 불러오는 중이에요…
               </p>
             ) : detailError ? (
@@ -540,7 +540,7 @@ export default function TeacherInsightPage() {
                 <div className="space-y-2">
                   <h3 className="text-sm font-bold text-gray-900">계획</h3>
                   {detail.plans.length === 0 ? (
-                    <p className="rounded-xl bg-gray-50 p-3 text-xs text-gray-500">
+                    <p className="rounded-xl bg-gray-50 p-3 text-xs text-gray-600">
                       등록된 계획이 없어요.
                     </p>
                   ) : (
@@ -565,7 +565,7 @@ export default function TeacherInsightPage() {
                 <div className="space-y-2">
                   <h3 className="text-sm font-bold text-gray-900">회고</h3>
                   {!detail.reflection ? (
-                    <p className="rounded-xl bg-gray-50 p-3 text-xs text-gray-500">
+                    <p className="rounded-xl bg-gray-50 p-3 text-xs text-gray-600">
                       작성한 회고가 없어요.
                     </p>
                   ) : (
@@ -600,7 +600,7 @@ export default function TeacherInsightPage() {
                           <p className="mt-0.5 text-gray-700">없음</p>
                         )}
                         {detail.reflection.confused_note && (
-                          <p className="mt-1.5 whitespace-pre-wrap rounded-lg border border-gray-200 bg-white p-2 text-gray-800">
+                          <p className="mt-1.5 whitespace-pre-wrap rounded-xl bg-gray-50 p-2 text-gray-800">
                             {detail.reflection.confused_note}
                           </p>
                         )}
