@@ -15,7 +15,7 @@ import {
   saveReflection,
   type LessonHistory,
 } from "@/lib/db";
-import { formatKstDay } from "@/lib/utils/time";
+import { formatKstDay, hasEnded } from "@/lib/utils/time";
 import type { Execution, LessonForStudent } from "@/types/database";
 
 const NOTE_MAX = 100;
@@ -145,6 +145,10 @@ export default function StudentReflectPage() {
   }
 
   const hasHomework = lesson !== null && lesson.homework !== null;
+  const deadlinePassed =
+    lesson !== null &&
+    Boolean(lesson.reflect_deadline) &&
+    hasEnded(lesson.reflect_deadline);
 
   return (
     <main className="mx-auto w-full max-w-2xl space-y-5 px-4 py-6">
@@ -198,6 +202,18 @@ export default function StudentReflectPage() {
               <p className="font-semibold">이미 회고를 저장했어요.</p>
               <p className="text-xs text-emerald-800">
                 저장한 회고는 수정할 수 없어요.
+              </p>
+              <Link
+                href={`/student/lessons/${lessonId}/history`}
+                className="inline-block rounded-lg bg-gray-900 px-3.5 py-2 text-xs font-semibold text-white"
+              >
+                기록 보기
+              </Link>
+            </section>
+          ) : deadlinePassed ? (
+            <section className="space-y-3 rounded-2xl border border-gray-200 bg-gray-50 p-4 text-sm text-gray-800">
+              <p className="font-semibold text-gray-900">
+                회고 마감이 지나 잠겼어요
               </p>
               <Link
                 href={`/student/lessons/${lessonId}/history`}
