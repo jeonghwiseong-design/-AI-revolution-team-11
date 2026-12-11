@@ -64,12 +64,12 @@ export default function StudentHistoryPage() {
       <div>
         <Link
           href="/student"
-          className="text-xs font-medium text-gray-500 hover:text-gray-800"
+          className="text-xs font-medium text-gray-600 hover:text-gray-800"
         >
           ← 내 수업 달력
         </Link>
         <div className="mt-1 flex items-center gap-2">
-          <h1 className="text-xl font-bold text-gray-900">수업 기록 보기</h1>
+          <h1 className="text-2xl font-extrabold text-gray-900">수업 기록 보기</h1>
           <span className="rounded bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">
             읽기 전용
           </span>
@@ -77,7 +77,7 @@ export default function StudentHistoryPage() {
       </div>
 
       {loading ? (
-        <div className="rounded-2xl border border-gray-200 bg-white p-6 text-center text-sm text-gray-500">
+        <div className="rounded-3xl bg-white p-6 text-center text-sm text-gray-600">
           기록을 불러오는 중이에요…
         </div>
       ) : loadError ? (
@@ -90,8 +90,8 @@ export default function StudentHistoryPage() {
       ) : lesson && history ? (
         <>
           {/* 수업 정보 */}
-          <section className="space-y-2 rounded-2xl border border-gray-200 bg-white p-4">
-            <p className="text-xs font-medium text-gray-500">
+          <section className="space-y-2 rounded-3xl bg-white p-4">
+            <p className="text-xs font-medium text-gray-600">
               {formatKstDay(lesson.lesson_date)}
             </p>
             <h2 className="text-base font-bold text-gray-900">{lesson.topic}</h2>
@@ -109,14 +109,14 @@ export default function StudentHistoryPage() {
           </section>
 
           {/* 내 계획 (읽기 전용) */}
-          <section className="space-y-3 rounded-2xl border border-gray-200 bg-white p-4">
+          <section className="space-y-3 rounded-3xl bg-white p-4">
             <h2 className="text-base font-bold text-gray-900">내 숙제 계획</h2>
             {lesson.homework === null ? (
               <p className="rounded-xl bg-gray-50 p-3.5 text-sm text-gray-600">
                 숙제가 없는 수업이에요.
               </p>
             ) : history.plans.length === 0 ? (
-              <p className="rounded-xl bg-gray-50 p-3.5 text-sm text-gray-500">
+              <p className="rounded-xl bg-gray-50 p-3.5 text-sm text-gray-600">
                 세운 계획이 없어요.
               </p>
             ) : (
@@ -124,7 +124,7 @@ export default function StudentHistoryPage() {
                 {history.plans.map((plan) => (
                   <li
                     key={plan.id}
-                    className="flex items-start justify-between gap-3 rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm"
+                    className="flex items-start justify-between gap-3 rounded-2xl bg-gray-50 px-3.5 py-2.5 text-sm"
                   >
                     <span className="shrink-0 font-semibold text-gray-700">
                       {formatKstDay(plan.plan_date)}
@@ -142,10 +142,10 @@ export default function StudentHistoryPage() {
           <ReviewHistory review={history.review} />
 
           {/* 회고 (읽기 전용) */}
-          <section className="space-y-3 rounded-2xl border border-gray-200 bg-white p-4">
+          <section className="space-y-3 rounded-3xl bg-white p-4">
             <h2 className="text-base font-bold text-gray-900">회고</h2>
             {!history.reflection ? (
-              <p className="rounded-xl bg-gray-50 p-3.5 text-sm text-gray-500">
+              <p className="rounded-xl bg-gray-50 p-3.5 text-sm text-gray-600">
                 작성한 회고가 없어요.
               </p>
             ) : (
@@ -181,7 +181,7 @@ export default function StudentHistoryPage() {
                   )}
 
                   {history.reflection.confused_note && (
-                    <p className="mt-2 whitespace-pre-wrap rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800">
+                    <p className="mt-2 whitespace-pre-wrap rounded-xl bg-gray-50 px-3 py-2 text-sm text-gray-800">
                       {history.reflection.confused_note}
                     </p>
                   )}

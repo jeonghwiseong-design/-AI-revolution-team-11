@@ -146,17 +146,17 @@ export default function StudentOnboardingPage() {
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-6 py-8">
       {step === "loading" && (
-        <div className="rounded-2xl border border-gray-200 bg-white p-6 text-center text-sm text-gray-500">
+        <div className="rounded-3xl bg-white p-6 text-center text-sm text-gray-600">
           동의 상태를 확인하는 중이에요…
         </div>
       )}
 
       {/* S1-01: 첫 로그인 1회 AI 사용 고지 */}
       {step === "notice" && (
-        <section className="space-y-5 rounded-2xl border border-gray-200 bg-white p-6">
+        <section className="space-y-5 rounded-3xl bg-white p-6">
           <div className="space-y-1">
-            <p className="text-xs font-semibold text-violet-700">1단계 · AI 사용 안내</p>
-            <h1 className="text-xl font-bold text-gray-900">
+            <p className="text-xs font-semibold text-blue-600">1단계 · AI 사용 안내</p>
+            <h1 className="text-2xl font-extrabold text-gray-900">
               AI가 복습 대화와 힌트를 만들어요
             </h1>
           </div>
@@ -188,7 +188,7 @@ export default function StudentOnboardingPage() {
               setErrorMessage(null);
               setStep("consent");
             }}
-            className="w-full rounded-lg bg-gray-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
+            className="w-full rounded-xl bg-blue-500 px-4 py-3.5 text-sm font-semibold text-white transition hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
           >
             확인하고 다음으로
           </button>
@@ -197,10 +197,10 @@ export default function StudentOnboardingPage() {
 
       {/* S1-02: 본인 동의 */}
       {step === "consent" && (
-        <section className="space-y-5 rounded-2xl border border-gray-200 bg-white p-6">
+        <section className="space-y-5 rounded-3xl bg-white p-6">
           <div className="space-y-1">
-            <p className="text-xs font-semibold text-violet-700">2단계 · 본인 동의</p>
-            <h1 className="text-xl font-bold text-gray-900">
+            <p className="text-xs font-semibold text-blue-600">2단계 · 본인 동의</p>
+            <h1 className="text-2xl font-extrabold text-gray-900">
               시작하기 전에 동의가 필요해요
             </h1>
             <p className="text-sm text-gray-600">
@@ -209,12 +209,12 @@ export default function StudentOnboardingPage() {
           </div>
 
           <form onSubmit={handleConsentSubmit} className="space-y-4">
-            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-gray-200 p-3.5 hover:bg-gray-50">
+            <label className="flex cursor-pointer items-start gap-3 rounded-2xl bg-gray-50 p-3.5 hover:bg-gray-100">
               <input
                 type="checkbox"
                 checked={serviceAgreed}
                 onChange={(e) => setServiceAgreed(e.target.checked)}
-                className="mt-0.5 h-4 w-4 accent-gray-900"
+                className="mt-0.5 h-4 w-4 accent-blue-500"
               />
               <span className="text-sm text-gray-800">
                 <strong className="block font-semibold text-gray-900">
@@ -226,12 +226,12 @@ export default function StudentOnboardingPage() {
               </span>
             </label>
 
-            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-gray-200 p-3.5 hover:bg-gray-50">
+            <label className="flex cursor-pointer items-start gap-3 rounded-2xl bg-gray-50 p-3.5 hover:bg-gray-100">
               <input
                 type="checkbox"
                 checked={parentReportAgreed}
                 onChange={(e) => setParentReportAgreed(e.target.checked)}
-                className="mt-0.5 h-4 w-4 accent-gray-900"
+                className="mt-0.5 h-4 w-4 accent-blue-500"
               />
               <span className="text-sm text-gray-800">
                 <strong className="block font-semibold text-gray-900">
@@ -259,14 +259,14 @@ export default function StudentOnboardingPage() {
                   setErrorMessage(null);
                   setStep("notice");
                 }}
-                className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                className="rounded-xl bg-gray-100 px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-200"
               >
                 이전
               </button>
               <button
                 type="submit"
                 disabled={submitting || !serviceAgreed || !parentReportAgreed}
-                className="flex-1 rounded-lg bg-gray-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex-1 rounded-xl bg-blue-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {submitting ? "저장 중…" : "동의하고 계속하기"}
               </button>
@@ -277,12 +277,12 @@ export default function StudentOnboardingPage() {
 
       {/* S1-03: 학부모 동의 대기 */}
       {step === "waiting" && (
-        <section className="space-y-5 rounded-2xl border border-gray-200 bg-white p-6">
+        <section className="space-y-5 rounded-3xl bg-white p-6">
           <div className="space-y-1">
             <span className="inline-block rounded bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">
               잠금 상태
             </span>
-            <h1 className="text-xl font-bold text-gray-900">
+            <h1 className="text-2xl font-extrabold text-gray-900">
               학부모 동의를 기다리고 있어요
             </h1>
             <p className="text-sm text-gray-600">
@@ -291,8 +291,8 @@ export default function StudentOnboardingPage() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-gray-200 bg-gray-50 p-4 text-center">
-            <p className="text-xs font-medium text-gray-500">학부모 연결 코드</p>
+          <div className="rounded-2xl bg-gray-50 p-4 text-center">
+            <p className="text-xs font-medium text-gray-600">학부모 연결 코드</p>
             <p className="mt-1.5 font-mono text-2xl font-bold tracking-widest text-gray-900">
               {profile?.link_code ?? "–"}
             </p>
@@ -300,14 +300,14 @@ export default function StudentOnboardingPage() {
               <button
                 type="button"
                 onClick={handleCopyLinkCode}
-                className="mt-3 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-100"
+                className="mt-3 rounded-xl bg-gray-100 px-3 py-1.5 text-xs font-medium text-gray-700 transition hover:bg-gray-200"
               >
                 {copied ? "복사했어요" : "코드 복사"}
               </button>
             )}
           </div>
 
-          <p className="text-xs leading-relaxed text-gray-500">
+          <p className="text-xs leading-relaxed text-gray-600">
             학부모님이 로그인 후 자녀 연결·동의 화면에서 위 코드를 입력하고
             동의를 완료하면 아래 버튼을 눌러 바로 시작할 수 있어요.
           </p>
@@ -331,7 +331,7 @@ export default function StudentOnboardingPage() {
             type="button"
             disabled={checking}
             onClick={handleCheckUnlocked}
-            className="w-full rounded-lg bg-gray-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
+            className="w-full rounded-xl bg-blue-500 px-4 py-3.5 text-sm font-semibold text-white transition hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {checking ? "확인 중…" : "학부모 동의 완료 확인하기"}
           </button>

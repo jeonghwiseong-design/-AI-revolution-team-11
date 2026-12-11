@@ -192,13 +192,13 @@ export default function SignupPage() {
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-6 py-10">
       <div className="mb-8 text-center">
-        <h1 className="text-2xl font-bold text-gray-900">이음 회원가입</h1>
+        <h1 className="text-2xl font-extrabold text-gray-900">이음 회원가입</h1>
         <p className="mt-1.5 text-sm text-gray-600">
           역할을 선택하고 계정을 만들어 주세요
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-4 rounded-3xl bg-white p-6">
         <fieldset className="space-y-2">
           <legend className="text-sm font-medium text-gray-700">역할</legend>
           <div className="grid grid-cols-3 gap-2">
@@ -212,8 +212,8 @@ export default function SignupPage() {
                   aria-pressed={selected}
                   className={`rounded-lg border px-2 py-2.5 text-center transition ${
                     selected
-                      ? "border-gray-900 bg-gray-900 text-white"
-                      : "border-gray-300 bg-white text-gray-800 hover:bg-gray-50"
+                      ? "border-blue-500 bg-blue-500 text-white"
+                      : "border-transparent bg-gray-100 text-gray-800 hover:bg-gray-200"
                   }`}
                 >
                   <span className="block text-sm font-semibold">
@@ -221,7 +221,7 @@ export default function SignupPage() {
                   </span>
                   <span
                     className={`mt-0.5 block text-[11px] ${
-                      selected ? "text-gray-200" : "text-gray-500"
+                      selected ? "text-blue-100" : "text-gray-600"
                     }`}
                   >
                     {opt.description}
@@ -247,7 +247,7 @@ export default function SignupPage() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="이름 입력"
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 outline-none focus:border-gray-900"
+            className="w-full rounded-xl border border-transparent bg-gray-100 px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500 focus:bg-white"
           />
         </div>
 
@@ -266,7 +266,7 @@ export default function SignupPage() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="example@email.com"
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 outline-none focus:border-gray-900"
+            className="w-full rounded-xl border border-transparent bg-gray-100 px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500 focus:bg-white"
           />
         </div>
 
@@ -286,7 +286,7 @@ export default function SignupPage() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="8자 이상 입력"
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 outline-none focus:border-gray-900"
+            className="w-full rounded-xl border border-transparent bg-gray-100 px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500 focus:bg-white"
           />
         </div>
 
@@ -307,13 +307,13 @@ export default function SignupPage() {
                 value={inviteCode}
                 onChange={(e) => handleInviteCodeChange(e.target.value)}
                 placeholder="6자리 코드 (예: TESTAB)"
-                className="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm uppercase text-gray-900 outline-none focus:border-gray-900"
+                className="flex-1 rounded-xl border border-transparent bg-gray-100 px-3 py-2.5 text-sm uppercase text-gray-900 outline-none focus:border-blue-500 focus:bg-white"
               />
               <button
                 type="button"
                 onClick={handleCheckCode}
                 disabled={checkingCode || submitting}
-                className="shrink-0 rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                className="shrink-0 rounded-xl border border-transparent bg-gray-100 px-3 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {checkingCode ? "확인 중…" : "코드 확인"}
               </button>
@@ -338,7 +338,7 @@ export default function SignupPage() {
         <button
           type="submit"
           disabled={submitting}
-          className="w-full rounded-lg bg-gray-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
+          className="w-full rounded-xl bg-blue-500 px-4 py-3.5 text-sm font-semibold text-white transition hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {submitting ? "가입 중…" : "회원가입"}
         </button>
@@ -346,7 +346,7 @@ export default function SignupPage() {
 
       <p className="mt-6 text-center text-sm text-gray-600">
         이미 계정이 있나요?{" "}
-        <Link href="/login" className="font-semibold text-gray-900 underline">
+        <Link href="/login" className="font-semibold text-blue-500 hover:underline">
           로그인
         </Link>
       </p>

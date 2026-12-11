@@ -336,15 +336,15 @@ export default function StudentPlanPage() {
       <div>
         <Link
           href="/student"
-          className="text-xs font-medium text-gray-500 hover:text-gray-800"
+          className="text-xs font-medium text-gray-600 hover:text-gray-800"
         >
           ← 내 수업 달력
         </Link>
-        <h1 className="mt-1 text-xl font-bold text-gray-900">계획 세우기</h1>
+        <h1 className="mt-1 text-2xl font-extrabold text-gray-900">계획 세우기</h1>
       </div>
 
       {loading ? (
-        <div className="rounded-2xl border border-gray-200 bg-white p-6 text-center text-sm text-gray-500">
+        <div className="rounded-3xl bg-white p-6 text-center text-sm text-gray-600">
           수업 정보를 불러오는 중이에요…
         </div>
       ) : loadError ? (
@@ -357,9 +357,9 @@ export default function StudentPlanPage() {
       ) : lesson ? (
         <>
           {/* S2-01 수업·숙제 정보 */}
-          <section className="space-y-2 rounded-2xl border border-gray-200 bg-white p-4">
+          <section className="space-y-2 rounded-3xl bg-white p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-medium text-gray-500">
+              <span className="text-xs font-medium text-gray-600">
                 {formatKstDay(lesson.lesson_date)}
               </span>
               {lesson.homework_due && (
@@ -383,7 +383,7 @@ export default function StudentPlanPage() {
           </section>
 
           {isNoHomework ? (
-            <section className="space-y-4 rounded-2xl border border-gray-200 bg-white p-5">
+            <section className="space-y-4 rounded-3xl bg-white p-5">
               <p className="text-sm text-gray-700">
                 숙제가 없는 수업이라 계획을 세우지 않고 바로 복습으로 넘어가요.
               </p>
@@ -392,14 +392,14 @@ export default function StudentPlanPage() {
                 onClick={() =>
                   router.push(`/student/lessons/${lessonId}/review`)
                 }
-                className="w-full rounded-lg bg-gray-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-gray-800"
+                className="w-full rounded-xl bg-blue-500 px-4 py-3.5 text-sm font-semibold text-white hover:bg-blue-600"
               >
                 복습하러 가기
               </button>
             </section>
           ) : isConfirmed ? (
             /* S2-03 확정 완료 (읽기 전용) & S2-04 복습하러 가기 */
-            <section className="space-y-4 rounded-2xl border border-gray-200 bg-white p-5">
+            <section className="space-y-4 rounded-3xl bg-white p-5">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-base font-bold text-gray-900">
                   확정한 숙제 계획
@@ -408,7 +408,7 @@ export default function StudentPlanPage() {
                   확정 완료
                 </span>
               </div>
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-gray-600">
                 확정한 계획은 수정할 수 없어요.
               </p>
 
@@ -416,7 +416,7 @@ export default function StudentPlanPage() {
                 {confirmedPlans.map((plan) => (
                   <li
                     key={plan.id}
-                    className="flex items-start justify-between gap-3 rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm"
+                    className="flex items-start justify-between gap-3 rounded-2xl bg-gray-50 px-3.5 py-2.5 text-sm"
                   >
                     <span className="shrink-0 font-semibold text-gray-700">
                       {formatKstDay(plan.plan_date)}
@@ -433,7 +433,7 @@ export default function StudentPlanPage() {
                 onClick={() =>
                   router.push(`/student/lessons/${lessonId}/review`)
                 }
-                className="w-full rounded-lg bg-gray-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-gray-800"
+                className="w-full rounded-xl bg-blue-500 px-4 py-3.5 text-sm font-semibold text-white transition hover:bg-blue-600"
               >
                 복습하러 가기
               </button>
@@ -449,7 +449,7 @@ export default function StudentPlanPage() {
           ) : (
             <>
               {/* S2-02 AI 계획 질문 및 선택지 (COM-06 'AI' 표시) */}
-              <section className="space-y-3 rounded-2xl border border-gray-200 bg-white p-4">
+              <section className="space-y-3 rounded-3xl bg-white p-4">
                 <div className="flex items-center gap-2">
                   <AiBadge variant="ai" />
                   <h2 className="text-sm font-bold text-gray-900">
@@ -458,7 +458,7 @@ export default function StudentPlanPage() {
                 </div>
 
                 {aiLoading ? (
-                  <p className="py-3 text-sm text-gray-500">
+                  <p className="py-3 text-sm text-gray-600">
                     AI가 숙제 계획을 추천하고 있어요…
                   </p>
                 ) : aiError ? (
@@ -520,7 +520,7 @@ export default function StudentPlanPage() {
               {/* S2-03 날짜별 할 일 수정 및 계획 확정 */}
               <form
                 onSubmit={handleConfirmSubmit}
-                className="space-y-4 rounded-2xl border border-gray-200 bg-white p-4"
+                className="space-y-4 rounded-3xl bg-white p-4"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
@@ -528,7 +528,7 @@ export default function StudentPlanPage() {
                       날짜별 할 일 정하기
                     </h2>
                     {planFrom && planTo && (
-                      <p className="mt-0.5 text-xs text-gray-500">
+                      <p className="mt-0.5 text-xs text-gray-600">
                         계획 기간: {formatKstDay(planFrom)} ~{" "}
                         {formatKstDay(planTo)} (확정 후 수정 불가)
                       </p>
@@ -538,7 +538,7 @@ export default function StudentPlanPage() {
                     type="button"
                     onClick={handleAddTaskRow}
                     disabled={!planFrom}
-                    className="rounded-lg border border-gray-300 px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                    className="rounded-xl bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700 transition hover:bg-gray-200 disabled:opacity-50"
                   >
                     + 할 일 추가
                   </button>
@@ -548,7 +548,7 @@ export default function StudentPlanPage() {
                   {draftTasks.map((row, idx) => (
                     <div
                       key={row.id}
-                      className="flex flex-col gap-2 rounded-xl border border-gray-200 bg-gray-50 p-2.5 sm:flex-row sm:items-center"
+                      className="flex flex-col gap-2 rounded-2xl bg-gray-50 p-2.5 sm:flex-row sm:items-center"
                     >
                       <select
                         aria-label={`할 일 ${idx + 1} 날짜`}
@@ -556,7 +556,7 @@ export default function StudentPlanPage() {
                         onChange={(e) =>
                           handleChangeTaskRow(row.id, "plan_date", e.target.value)
                         }
-                        className="rounded-lg border border-gray-300 bg-white px-2.5 py-2 text-xs font-medium text-gray-900"
+                        className="rounded-xl bg-gray-100 px-2.5 py-2 text-xs font-medium text-gray-900"
                       >
                         {allowedDates.map((d) => (
                           <option key={d} value={d}>
@@ -574,14 +574,14 @@ export default function StudentPlanPage() {
                           handleChangeTaskRow(row.id, "task", e.target.value)
                         }
                         placeholder="할 일 입력 (예: 쎈 p.42~43 풀기)"
-                        className="flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-gray-900"
+                        className="flex-1 rounded-xl border border-transparent bg-gray-100 px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500 focus:bg-white"
                       />
 
                       {draftTasks.length > 1 && (
                         <button
                           type="button"
                           onClick={() => handleRemoveTaskRow(row.id)}
-                          className="self-end rounded-lg border border-gray-300 bg-white px-2.5 py-2 text-xs text-gray-600 hover:bg-gray-100 sm:self-auto"
+                          className="self-end rounded-xl bg-gray-100 px-2.5 py-2 text-xs text-gray-600 transition hover:bg-gray-200 sm:self-auto"
                         >
                           삭제
                         </button>
@@ -603,7 +603,7 @@ export default function StudentPlanPage() {
                   <button
                     type="submit"
                     disabled={saving}
-                    className="w-full rounded-lg bg-gray-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="w-full rounded-xl bg-blue-500 px-4 py-3.5 text-sm font-semibold text-white transition hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {saving ? "확정 중…" : "계획 확정하기"}
                   </button>
@@ -612,7 +612,7 @@ export default function StudentPlanPage() {
                   <button
                     type="button"
                     disabled
-                    className="w-full cursor-not-allowed rounded-lg border border-gray-200 bg-gray-100 px-4 py-2.5 text-sm font-semibold text-gray-400"
+                    className="w-full cursor-not-allowed rounded-xl bg-gray-100 px-4 py-3.5 text-sm font-semibold text-gray-600"
                   >
                     복습하러 가기
                   </button>

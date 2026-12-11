@@ -182,11 +182,11 @@ export default function TeacherRecordPage() {
       <div>
         <Link
           href="/teacher"
-          className="text-xs font-medium text-gray-500 hover:text-gray-800"
+          className="text-xs font-medium text-gray-600 hover:text-gray-800"
         >
           ← 선생님 홈 (2주 달력)
         </Link>
-        <h1 className="mt-1 text-2xl font-bold text-gray-900">
+        <h1 className="mt-1 text-2xl font-extrabold text-gray-900">
           {isEditMode ? "수업 기록 보기·수정" : "수업 기록 입력"}
         </h1>
         {isEditMode && (
@@ -198,7 +198,7 @@ export default function TeacherRecordPage() {
       </div>
 
       {loading ? (
-        <div className="rounded-2xl border border-gray-200 bg-white p-6 text-center text-sm text-gray-500">
+        <div className="rounded-3xl bg-white p-6 text-center text-sm text-gray-600">
           수업 정보를 불러오는 중이에요…
         </div>
       ) : loadError ? (
@@ -211,8 +211,8 @@ export default function TeacherRecordPage() {
       ) : (
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* T1-01 수업 정보 */}
-          <section className="rounded-2xl border border-gray-200 bg-gray-50 p-4">
-            <h2 className="text-xs font-semibold text-gray-500">수업 정보</h2>
+          <section className="rounded-2xl bg-white p-4">
+            <h2 className="text-xs font-semibold text-gray-600">수업 정보</h2>
             <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-900">
               <span className="font-bold">{meta?.className}</span>
               <span>{formatKstDay(lessonDate)}</span>
@@ -221,7 +221,7 @@ export default function TeacherRecordPage() {
           </section>
 
           {/* T1-02 수업 주제 및 내용 */}
-          <section className="space-y-4 rounded-2xl border border-gray-200 bg-white p-5">
+          <section className="space-y-4 rounded-3xl bg-white p-5">
             <div>
               <div className="mb-1.5 flex items-center justify-between">
                 <label
@@ -230,7 +230,7 @@ export default function TeacherRecordPage() {
                 >
                   수업 주제 (필수, 학생에게 보임)
                 </label>
-                <span className="text-xs text-gray-500">
+                <span className="text-xs text-gray-600">
                   {charLength(topic)}/{TOPIC_MAX}자
                 </span>
               </div>
@@ -242,7 +242,7 @@ export default function TeacherRecordPage() {
                 value={topic}
                 onChange={(e) => setTopic(e.target.value)}
                 placeholder="예: 이차방정식 판별식"
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 outline-none focus:border-gray-900"
+                className="w-full rounded-xl border border-transparent bg-gray-100 px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500 focus:bg-white"
               />
             </div>
 
@@ -254,7 +254,7 @@ export default function TeacherRecordPage() {
                 >
                   수업 내용 (선택, AI 참고용)
                 </label>
-                <span className="text-xs text-gray-500">
+                <span className="text-xs text-gray-600">
                   {charLength(content)}/{CONTENT_MAX}자
                 </span>
               </div>
@@ -265,13 +265,13 @@ export default function TeacherRecordPage() {
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
                 placeholder="핵심 개념, 다룬 예제 등 2~3줄로 적어 주세요 (비워도 저장 가능)"
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 outline-none focus:border-gray-900"
+                className="w-full rounded-xl border border-transparent bg-gray-100 px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500 focus:bg-white"
               />
             </div>
           </section>
 
           {/* T1-03 숙제 범위·자동 마감 */}
-          <section className="space-y-3 rounded-2xl border border-gray-200 bg-white p-5">
+          <section className="space-y-3 rounded-3xl bg-white p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <label
                 htmlFor="lesson-homework"
@@ -284,7 +284,7 @@ export default function TeacherRecordPage() {
                   type="checkbox"
                   checked={noHomework}
                   onChange={(e) => setNoHomework(e.target.checked)}
-                  className="h-4 w-4 accent-gray-900"
+                  className="h-4 w-4 accent-blue-500"
                 />
                 숙제 없음
               </label>
@@ -302,7 +302,7 @@ export default function TeacherRecordPage() {
                   ? "숙제 없음이 선택되었어요 (학생은 계획 세우기를 건너뜀)"
                   : "교재명·쪽수 입력 (예: 쎈 p.42~45)"
               }
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 outline-none focus:border-gray-900 disabled:bg-gray-100 disabled:text-gray-500"
+              className="w-full rounded-xl border border-transparent bg-gray-100 px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500 focus:bg-white disabled:bg-gray-100 disabled:text-gray-600"
             />
 
             {!noHomework && (
@@ -315,13 +315,13 @@ export default function TeacherRecordPage() {
           </section>
 
           {/* T1-04 강조 포인트 태그 (1~3개, 각 최대 20자) */}
-          <section className="space-y-3 rounded-2xl border border-gray-200 bg-white p-5">
+          <section className="space-y-3 rounded-3xl bg-white p-5">
             <div className="flex items-center justify-between gap-2">
               <div>
                 <h2 className="text-sm font-semibold text-gray-800">
                   강조 포인트 태그 (1~3개 필수, 각 최대 {POINT_MAX}자)
                 </h2>
-                <p className="mt-0.5 text-xs text-gray-500">
+                <p className="mt-0.5 text-xs text-gray-600">
                   학생의 회고 화면에서 헷갈린 곳 선택지로 보여져요.
                 </p>
               </div>
@@ -329,7 +329,7 @@ export default function TeacherRecordPage() {
                 type="button"
                 disabled={points.length >= 3}
                 onClick={handleAddPoint}
-                className="shrink-0 rounded-lg border border-gray-300 px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                className="shrink-0 rounded-xl bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700 transition hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 + 태그 추가
               </button>
@@ -346,16 +346,16 @@ export default function TeacherRecordPage() {
                     value={tag}
                     onChange={(e) => handleChangePoint(idx, e.target.value)}
                     placeholder="예: 판별식 부호 실수 주의"
-                    className="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 outline-none focus:border-gray-900"
+                    className="flex-1 rounded-xl border border-transparent bg-gray-100 px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500 focus:bg-white"
                   />
-                  <span className="w-12 text-right text-xs text-gray-500">
+                  <span className="w-12 text-right text-xs text-gray-600">
                     {charLength(tag)}/{POINT_MAX}
                   </span>
                   {points.length > 1 && (
                     <button
                       type="button"
                       onClick={() => handleRemovePoint(idx)}
-                      className="rounded-lg border border-gray-300 px-2.5 py-2 text-xs text-gray-600 hover:bg-gray-50"
+                      className="rounded-xl bg-gray-100 px-2.5 py-2 text-xs text-gray-600 transition hover:bg-gray-200"
                     >
                       삭제
                     </button>
@@ -383,14 +383,14 @@ export default function TeacherRecordPage() {
           <div className="flex justify-end gap-2">
             <Link
               href="/teacher"
-              className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+              className="rounded-xl bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
             >
               달력으로 돌아가기
             </Link>
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg bg-gray-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-xl bg-blue-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {saving ? "저장 중…" : isEditMode ? "수정 저장" : "저장하기"}
             </button>

@@ -66,7 +66,7 @@ export default function ParentHomePage() {
     <main className="mx-auto w-full max-w-2xl space-y-5 px-4 py-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 className="text-xl font-bold text-gray-900">주간 리포트</h1>
+          <h1 className="text-2xl font-extrabold text-gray-900">주간 리포트</h1>
           {child && (
             <p className="mt-1 text-sm text-gray-600">
               {child.name} 학생의 주간 학습 현황이에요.
@@ -76,7 +76,7 @@ export default function ParentHomePage() {
       </div>
 
       {loading ? (
-        <div className="rounded-2xl border border-gray-200 bg-white p-6 text-center text-sm text-gray-500">
+        <div className="rounded-3xl bg-white p-6 text-center text-sm text-gray-600">
           주간 리포트를 불러오는 중이에요…
         </div>
       ) : loadError ? (
@@ -87,16 +87,16 @@ export default function ParentHomePage() {
           {loadError}
         </p>
       ) : !child ? (
-        <div className="rounded-2xl border border-gray-200 bg-white p-6 text-center text-sm text-gray-600">
+        <div className="rounded-3xl bg-white p-6 text-center text-sm text-gray-600">
           연결된 자녀 정보가 없어요.
         </div>
       ) : reports.length === 0 ? (
         /* P2-03: 리포트가 하나도 없을 때 */
-        <section className="rounded-2xl border border-gray-200 bg-white p-8 text-center">
+        <section className="rounded-3xl bg-white p-8 text-center">
           <p className="text-base font-semibold text-gray-800">
             첫 리포트는 이번 주 일요일 21:00에 만들어져요
           </p>
-          <p className="mt-2 text-xs text-gray-500">
+          <p className="mt-2 text-xs text-gray-600">
             일요일 21:00 이후 리포트가 자동으로 생성되면 이 화면에서 확인할 수
             있어요.
           </p>
@@ -104,12 +104,12 @@ export default function ParentHomePage() {
       ) : selectedReport ? (
         <>
           {/* P2-01 선택된 주간 리포트 요약 */}
-          <section className="space-y-4 rounded-2xl border border-gray-200 bg-white p-5">
+          <section className="space-y-4 rounded-3xl bg-white p-5">
             <div className="border-b border-gray-100 pb-3">
               <h2 className="text-base font-bold text-gray-900">
                 {formatKstDay(selectedReport.week_start)} 주 리포트
               </h2>
-              <p className="mt-0.5 text-xs text-gray-500">
+              <p className="mt-0.5 text-xs text-gray-600">
                 리포트 기간: {formatReportPeriod(selectedReport)}
               </p>
             </div>
@@ -125,31 +125,31 @@ export default function ParentHomePage() {
               <>
                 {/* 핵심 지표 (값 없으면 '–') */}
                 <div className="grid grid-cols-3 gap-2.5">
-                  <div className="rounded-xl bg-gray-50 p-3 text-center">
-                    <p className="text-[11px] font-medium text-gray-500">
+                  <div className="rounded-xl bg-gray-50 px-2 py-3 text-center">
+                    <p className="text-[11px] font-medium text-gray-600">
                       계획 실행률
                     </p>
-                    <p className="mt-1 text-lg font-bold text-gray-900">
+                    <p className="mt-1 whitespace-nowrap text-base font-bold text-gray-900 sm:text-lg">
                       {selectedReport.plan_rate !== null
                         ? `${selectedReport.plan_rate}%`
                         : "–"}
                     </p>
                   </div>
 
-                  <div className="rounded-xl bg-gray-50 p-3 text-center">
-                    <p className="text-[11px] font-medium text-gray-500">
+                  <div className="rounded-xl bg-gray-50 px-2 py-3 text-center">
+                    <p className="text-[11px] font-medium text-gray-600">
                       복습 횟수
                     </p>
-                    <p className="mt-1 text-lg font-bold text-gray-900">
+                    <p className="mt-1 whitespace-nowrap text-base font-bold text-gray-900 sm:text-lg">
                       {selectedReport.review_count}회
                     </p>
                   </div>
 
-                  <div className="rounded-xl bg-gray-50 p-3 text-center">
-                    <p className="text-[11px] font-medium text-gray-500">
+                  <div className="rounded-xl bg-gray-50 px-2 py-3 text-center">
+                    <p className="text-[11px] font-medium text-gray-600">
                       평균 이해도
                     </p>
-                    <p className="mt-1 text-lg font-bold text-gray-900">
+                    <p className="mt-1 whitespace-nowrap text-base font-bold text-gray-900 sm:text-lg">
                       {selectedReport.avg_understanding !== null
                         ? `${Number(selectedReport.avg_understanding).toFixed(1)} / 5점`
                         : "–"}
@@ -176,7 +176,7 @@ export default function ParentHomePage() {
             <div className="space-y-2.5 border-t border-gray-100 pt-4">
               <h3 className="text-sm font-bold text-gray-900">선생님 코멘트</h3>
               {selectedReport.comments.length === 0 ? (
-                <p className="rounded-xl bg-gray-50 p-3.5 text-xs text-gray-500">
+                <p className="rounded-xl bg-gray-50 p-3.5 text-xs text-gray-600">
                   등록된 선생님 코멘트가 없어요.
                 </p>
               ) : (
@@ -184,7 +184,7 @@ export default function ParentHomePage() {
                   {selectedReport.comments.map((item, idx) => (
                     <li
                       key={`${item.lesson_date}-${idx}`}
-                      className="rounded-xl border border-gray-200 bg-gray-50 p-3.5 text-sm"
+                      className="rounded-2xl bg-gray-50 p-3.5 text-sm"
                     >
                       <p className="text-xs font-semibold text-gray-600">
                         {formatKstDay(item.lesson_date)}
@@ -200,7 +200,7 @@ export default function ParentHomePage() {
           </section>
 
           {/* P2-02 지난 리포트 목록 */}
-          <section className="space-y-3 rounded-2xl border border-gray-200 bg-white p-4">
+          <section className="space-y-3 rounded-3xl bg-white p-4">
             <h2 className="text-sm font-bold text-gray-900">지난 리포트 목록</h2>
             <ul className="space-y-2">
               {reports.map((report, idx) => {
@@ -213,7 +213,7 @@ export default function ParentHomePage() {
                       aria-pressed={isSelected}
                       className={`flex w-full items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left text-sm transition ${
                         isSelected
-                          ? "border-gray-900 bg-gray-900 text-white"
+                          ? "border-blue-500 bg-blue-500 text-white"
                           : "border-gray-200 bg-white text-gray-800 hover:bg-gray-50"
                       }`}
                     >
@@ -235,7 +235,7 @@ export default function ParentHomePage() {
                       </div>
                       <span
                         className={`text-xs ${
-                          isSelected ? "text-gray-200" : "text-gray-500"
+                          isSelected ? "text-gray-200" : "text-gray-600"
                         }`}
                       >
                         {report.has_activity

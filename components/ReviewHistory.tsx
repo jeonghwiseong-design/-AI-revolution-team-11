@@ -38,7 +38,7 @@ function ProblemCard({
   solution: ReviewMessage | null;
 }) {
   return (
-    <div className="space-y-3 rounded-xl border border-gray-200 bg-white p-3.5">
+    <div className="space-y-3 rounded-2xl bg-white p-3.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h4 className="text-sm font-semibold text-gray-900">
           문제 {index + 1}
@@ -79,7 +79,7 @@ function ProblemCard({
                       힌트 {hIdx + 1}단계
                     </span>
                   </div>
-                  <span className="text-[11px] text-gray-500">
+                  <span className="text-[11px] text-gray-600">
                     {formatKstTime(hint.created_at)}
                   </span>
                 </div>
@@ -104,7 +104,7 @@ function ProblemCard({
                   풀이
                 </span>
               </div>
-              <span className="text-[11px] text-gray-500">
+              <span className="text-[11px] text-gray-600">
                 {formatKstTime(solution.created_at)}
               </span>
             </div>
@@ -149,7 +149,7 @@ function ReviewHistoryBody({
   return (
     <section
       aria-label={title}
-      className="w-full space-y-5 rounded-2xl border border-gray-200 bg-white p-4 sm:p-5"
+      className="w-full space-y-5 rounded-3xl bg-white p-4 sm:p-5"
     >
       {/* 상단 제목 + 읽기 전용 안내 + 닫기(S4-05) */}
       <div className="flex items-center justify-between gap-2 border-b border-gray-100 pb-3">
@@ -163,7 +163,7 @@ function ReviewHistoryBody({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-gray-300 px-3 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50"
+            className="rounded-xl bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700 transition hover:bg-gray-200"
           >
             닫기
           </button>
@@ -171,7 +171,7 @@ function ReviewHistoryBody({
       </div>
 
       {!review ? (
-        <p className="rounded-xl bg-gray-50 p-4 text-center text-sm text-gray-500">
+        <p className="rounded-xl bg-gray-50 p-4 text-center text-sm text-gray-600">
           복습 기록이 없어요
         </p>
       ) : (
@@ -206,20 +206,20 @@ function ReviewHistoryBody({
                         className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm ${
                           isAi
                             ? "border border-gray-200 bg-gray-50 text-gray-900"
-                            : "bg-gray-900 text-white"
+                            : "bg-blue-500 text-white"
                         }`}
                       >
                         <div className="mb-1 flex items-center gap-1.5">
                           {isAi ? (
                             <AiBadge variant="ai" />
                           ) : (
-                            <span className="text-[11px] font-semibold text-gray-300">
+                            <span className="text-[11px] font-semibold text-blue-100">
                               나
                             </span>
                           )}
                           <span
                             className={`text-[11px] ${
-                              isAi ? "text-gray-400" : "text-gray-300"
+                              isAi ? "text-gray-600" : "text-blue-100"
                             }`}
                           >
                             {formatKstTime(msg.created_at)}

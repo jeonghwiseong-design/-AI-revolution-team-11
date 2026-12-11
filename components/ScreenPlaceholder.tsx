@@ -11,7 +11,7 @@ interface Props {
 export default function ScreenPlaceholder({ code, title, features, params }: Props) {
   return (
     <section className="mx-auto w-full max-w-2xl p-6">
-      <p className="text-sm text-gray-500">{code}</p>
+      <p className="text-sm text-gray-600">{code}</p>
       <h1 className="mb-4 text-2xl font-bold">{title}</h1>
       {params && Object.keys(params).length > 0 && (
         <p className="mb-4 rounded bg-gray-100 p-2 font-mono text-sm text-gray-700">

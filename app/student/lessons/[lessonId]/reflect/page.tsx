@@ -157,18 +157,18 @@ export default function StudentReflectPage() {
         <div>
           <Link
             href="/student"
-            className="text-xs font-medium text-gray-500 hover:text-gray-800"
+            className="text-xs font-medium text-gray-600 hover:text-gray-800"
           >
             ← 내 수업 달력
           </Link>
-          <h1 className="mt-1 text-xl font-bold text-gray-900">회고</h1>
+          <h1 className="mt-1 text-2xl font-extrabold text-gray-900">회고</h1>
         </div>
 
         {!loading && !loadError && (
           <button
             type="button"
             onClick={() => setShowReviewModal(true)}
-            className="rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-xs font-semibold text-gray-800 transition hover:bg-gray-50"
+            className="rounded-xl bg-white px-3.5 py-2 text-xs font-semibold text-gray-800 transition hover:bg-gray-50"
           >
             복습 대화 보기
           </button>
@@ -176,7 +176,7 @@ export default function StudentReflectPage() {
       </div>
 
       {loading ? (
-        <div className="rounded-2xl border border-gray-200 bg-white p-6 text-center text-sm text-gray-500">
+        <div className="rounded-3xl bg-white p-6 text-center text-sm text-gray-600">
           회고 정보를 불러오는 중이에요…
         </div>
       ) : loadError ? (
@@ -188,8 +188,8 @@ export default function StudentReflectPage() {
         </p>
       ) : lesson ? (
         <>
-          <section className="rounded-2xl border border-gray-200 bg-white p-4">
-            <p className="text-xs font-medium text-gray-500">
+          <section className="rounded-3xl bg-white p-4">
+            <p className="text-xs font-medium text-gray-600">
               {formatKstDay(lesson.lesson_date)}
             </p>
             <h2 className="mt-1 text-base font-bold text-gray-900">
@@ -205,19 +205,19 @@ export default function StudentReflectPage() {
               </p>
               <Link
                 href={`/student/lessons/${lessonId}/history`}
-                className="inline-block rounded-lg bg-gray-900 px-3.5 py-2 text-xs font-semibold text-white"
+                className="inline-block rounded-xl bg-blue-500 px-3.5 py-2 text-xs font-semibold text-white"
               >
                 기록 보기
               </Link>
             </section>
           ) : deadlinePassed ? (
-            <section className="space-y-3 rounded-2xl border border-gray-200 bg-gray-50 p-4 text-sm text-gray-800">
+            <section className="space-y-3 rounded-2xl bg-gray-50 p-4 text-sm text-gray-800">
               <p className="font-semibold text-gray-900">
                 회고 마감이 지나 잠겼어요
               </p>
               <Link
                 href={`/student/lessons/${lessonId}/history`}
-                className="inline-block rounded-lg bg-gray-900 px-3.5 py-2 text-xs font-semibold text-white"
+                className="inline-block rounded-xl bg-blue-500 px-3.5 py-2 text-xs font-semibold text-white"
               >
                 기록 보기
               </Link>
@@ -229,7 +229,7 @@ export default function StudentReflectPage() {
               </p>
               <Link
                 href={`/student/lessons/${lessonId}/review`}
-                className="inline-block rounded-lg bg-gray-900 px-3.5 py-2 text-xs font-semibold text-white"
+                className="inline-block rounded-xl bg-blue-500 px-3.5 py-2 text-xs font-semibold text-white"
               >
                 복습하러 가기
               </Link>
@@ -238,12 +238,12 @@ export default function StudentReflectPage() {
             <form onSubmit={handleSubmit} className="space-y-5">
               {/* S4-01 계획 실행 정도 ('숙제 없음' 수업에서는 숨김) */}
               {hasHomework && (
-                <section className="space-y-3 rounded-2xl border border-gray-200 bg-white p-4">
+                <section className="space-y-3 rounded-3xl bg-white p-4">
                   <div>
                     <h2 className="text-sm font-bold text-gray-900">
                       계획 실행 정도
                     </h2>
-                    <p className="mt-0.5 text-xs text-gray-500">
+                    <p className="mt-0.5 text-xs text-gray-600">
                       이번 수업 숙제 계획을 얼마나 지켰나요?
                     </p>
                   </div>
@@ -258,8 +258,8 @@ export default function StudentReflectPage() {
                           aria-pressed={selected}
                           className={`rounded-xl border py-2.5 text-sm font-semibold transition ${
                             selected
-                              ? "border-gray-900 bg-gray-900 text-white"
-                              : "border-gray-300 bg-white text-gray-800 hover:bg-gray-50"
+                              ? "border-blue-500 bg-blue-500 text-white"
+                              : "border-transparent bg-gray-100 text-gray-800 hover:bg-gray-200"
                           }`}
                         >
                           {opt.label}
@@ -271,10 +271,10 @@ export default function StudentReflectPage() {
               )}
 
               {/* S4-02 헷갈린 곳 (강조 포인트 여러 개 또는 '없음' + 짧은 글 최대 100자) */}
-              <section className="space-y-3 rounded-2xl border border-gray-200 bg-white p-4">
+              <section className="space-y-3 rounded-3xl bg-white p-4">
                 <div>
                   <h2 className="text-sm font-bold text-gray-900">헷갈린 곳</h2>
-                  <p className="mt-0.5 text-xs text-gray-500">
+                  <p className="mt-0.5 text-xs text-gray-600">
                     선생님이 강조한 포인트 중 헷갈린 항목을 모두 고르거나
                     &apos;없음&apos;을 선택해 주세요.
                   </p>
@@ -293,7 +293,7 @@ export default function StudentReflectPage() {
                         className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
                           selected
                             ? "border-violet-700 bg-violet-700 text-white"
-                            : "border-gray-300 bg-white text-gray-800 hover:bg-gray-50"
+                            : "border-transparent bg-gray-100 text-gray-800 hover:bg-gray-200"
                         }`}
                       >
                         {tag}
@@ -307,8 +307,8 @@ export default function StudentReflectPage() {
                     aria-pressed={selectedNone}
                     className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
                       selectedNone
-                        ? "border-gray-900 bg-gray-900 text-white"
-                        : "border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
+                        ? "border-blue-500 bg-blue-500 text-white"
+                        : "border-transparent bg-gray-100 text-gray-700 hover:bg-gray-200"
                     }`}
                   >
                     없음
@@ -323,7 +323,7 @@ export default function StudentReflectPage() {
                     >
                       짧은 소감·메모 (선택)
                     </label>
-                    <span className="text-xs text-gray-500">
+                    <span className="text-xs text-gray-600">
                       {charLength(confusedNote)}/{NOTE_MAX}자
                     </span>
                   </div>
@@ -334,16 +334,16 @@ export default function StudentReflectPage() {
                     value={confusedNote}
                     onChange={(e) => setConfusedNote(e.target.value)}
                     placeholder="어려웠거나 기억에 남는 내용을 짧게 적어 주세요"
-                    className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 outline-none focus:border-gray-900"
+                    className="w-full rounded-xl border border-transparent bg-gray-100 px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500 focus:bg-white"
                   />
                 </div>
               </section>
 
               {/* S4-03 이해도 (1~5점) */}
-              <section className="space-y-3 rounded-2xl border border-gray-200 bg-white p-4">
+              <section className="space-y-3 rounded-3xl bg-white p-4">
                 <div>
                   <h2 className="text-sm font-bold text-gray-900">이해도</h2>
-                  <p className="mt-0.5 text-xs text-gray-500">
+                  <p className="mt-0.5 text-xs text-gray-600">
                     이번 수업 내용을 얼마나 이해했나요? (1점 ~ 5점)
                   </p>
                 </div>
@@ -359,8 +359,8 @@ export default function StudentReflectPage() {
                         aria-pressed={selected}
                         className={`rounded-xl border py-2.5 text-sm font-bold transition ${
                           selected
-                            ? "border-gray-900 bg-gray-900 text-white"
-                            : "border-gray-300 bg-white text-gray-800 hover:bg-gray-50"
+                            ? "border-blue-500 bg-blue-500 text-white"
+                            : "border-transparent bg-gray-100 text-gray-800 hover:bg-gray-200"
                         }`}
                       >
                         {score}점
@@ -384,11 +384,11 @@ export default function StudentReflectPage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="w-full rounded-lg bg-gray-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="w-full rounded-xl bg-blue-500 px-4 py-3.5 text-sm font-semibold text-white transition hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {saving ? "저장 중…" : "회고 저장"}
                 </button>
-                <p className="text-center text-xs text-gray-500">
+                <p className="text-center text-xs text-gray-600">
                   저장한 회고는 수정할 수 없어요.
                 </p>
               </div>

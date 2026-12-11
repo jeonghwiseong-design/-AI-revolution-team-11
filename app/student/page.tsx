@@ -76,7 +76,7 @@ export default function StudentHomePage() {
   return (
     <main className="mx-auto w-full max-w-2xl space-y-5 px-4 py-6">
       <div>
-        <h1 className="text-xl font-bold text-gray-900">내 수업 달력</h1>
+        <h1 className="text-2xl font-extrabold text-gray-900">내 수업 달력</h1>
         <p className="mt-1 text-sm text-gray-600">
           수업을 누르면 계획·복습·회고 또는 기록 보기로 이동해요.
         </p>

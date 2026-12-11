@@ -426,11 +426,11 @@ export default function StudentReviewPage() {
         <div>
           <Link
             href="/student"
-            className="text-xs font-medium text-gray-500 hover:text-gray-800"
+            className="text-xs font-medium text-gray-600 hover:text-gray-800"
           >
             ← 내 수업 달력
           </Link>
-          <h1 className="mt-1 text-xl font-bold text-gray-900">AI 복습</h1>
+          <h1 className="mt-1 text-2xl font-extrabold text-gray-900">AI 복습</h1>
         </div>
 
         {/* S3-08 복습 끝내기 버튼 */}
@@ -439,7 +439,7 @@ export default function StudentReviewPage() {
             type="button"
             disabled={!hasStudentReply || ending}
             onClick={handleEndReview}
-            className="rounded-lg bg-gray-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500"
+            className="rounded-xl bg-blue-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-600 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-600"
           >
             {ending ? "마치는 중…" : "복습 끝내기"}
           </button>
@@ -447,7 +447,7 @@ export default function StudentReviewPage() {
       </div>
 
       {loading ? (
-        <div className="rounded-2xl border border-gray-200 bg-white p-6 text-center text-sm text-gray-500">
+        <div className="rounded-3xl bg-white p-6 text-center text-sm text-gray-600">
           복습을 준비하는 중이에요…
         </div>
       ) : loadError ? (
@@ -461,8 +461,8 @@ export default function StudentReviewPage() {
         <>
           {/* S3-01 상단 수업 정보 (수업 날짜·주제만 표시) */}
           {lesson && (
-            <section className="rounded-2xl border border-gray-200 bg-white p-4">
-              <p className="text-xs font-medium text-gray-500">
+            <section className="rounded-3xl bg-white p-4">
+              <p className="text-xs font-medium text-gray-600">
                 {formatKstDay(lesson.lesson_date)}
               </p>
               <h2 className="mt-1 text-base font-bold text-gray-900">
@@ -477,13 +477,13 @@ export default function StudentReviewPage() {
               <div className="flex flex-wrap gap-2">
                 <Link
                   href={`/student/lessons/${lessonId}/reflect`}
-                  className="rounded-lg bg-gray-900 px-3.5 py-2 text-xs font-semibold text-white"
+                  className="rounded-xl bg-blue-500 px-3.5 py-2 text-xs font-semibold text-white"
                 >
                   회고하러 가기
                 </Link>
                 <Link
                   href={`/student/lessons/${lessonId}/history`}
-                  className="rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-xs font-semibold text-gray-800"
+                  className="rounded-xl bg-gray-100 px-3.5 py-2 text-xs font-semibold text-gray-800"
                 >
                   기록 보기
                 </Link>
@@ -501,7 +501,7 @@ export default function StudentReviewPage() {
           )}
 
           {/* S3-02·03 정리 대화 & S3-09 자유 질문 */}
-          <section className="space-y-3 rounded-2xl border border-gray-200 bg-white p-4">
+          <section className="space-y-3 rounded-3xl bg-white p-4">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <AiBadge variant="ai" />
@@ -510,7 +510,7 @@ export default function StudentReviewPage() {
                 </h2>
               </div>
               {!hasStudentReply && !isAlreadyEnded && (
-                <span className="text-xs text-gray-500">
+                <span className="text-xs text-gray-600">
                   정리 질문에 1번 이상 답하면 복습 끝내기가 켜져요
                 </span>
               )}
@@ -518,7 +518,7 @@ export default function StudentReviewPage() {
 
             <div className="space-y-2.5 rounded-xl bg-gray-50 p-3">
               {chatMessages.length === 0 && sendingChat ? (
-                <p className="py-4 text-center text-sm text-gray-500">
+                <p className="py-4 text-center text-sm text-gray-600">
                   AI가 오늘 복습 질문을 준비하고 있어요…
                 </p>
               ) : (
@@ -536,20 +536,20 @@ export default function StudentReviewPage() {
                           className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm ${
                             isAi
                               ? "border border-gray-200 bg-white text-gray-900"
-                              : "bg-gray-900 text-white"
+                              : "bg-blue-500 text-white"
                           }`}
                         >
                           <div className="mb-1 flex items-center gap-1.5">
                             {isAi ? (
                               <AiBadge variant="ai" />
                             ) : (
-                              <span className="text-[11px] font-semibold text-gray-300">
+                              <span className="text-[11px] font-semibold text-blue-100">
                                 나
                               </span>
                             )}
                             <span
                               className={`text-[11px] ${
-                                isAi ? "text-gray-400" : "text-gray-300"
+                                isAi ? "text-gray-600" : "text-blue-100"
                               }`}
                             >
                               {formatKstTime(msg.created_at)}
@@ -566,7 +566,7 @@ export default function StudentReviewPage() {
               )}
 
               {sendingChat && chatMessages.length > 0 && (
-                <p className="text-xs text-gray-500">AI가 답을 생각하고 있어요…</p>
+                <p className="text-xs text-gray-600">AI가 답을 생각하고 있어요…</p>
               )}
             </div>
 
@@ -596,12 +596,12 @@ export default function StudentReviewPage() {
                   onChange={(e) => setChatInput(e.target.value)}
                   disabled={sendingChat}
                   placeholder="배운 내용 답변이나 궁금한 점을 자유롭게 입력해 주세요"
-                  className="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 outline-none focus:border-gray-900 disabled:bg-gray-100"
+                  className="flex-1 rounded-xl border border-transparent bg-gray-100 px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500 focus:bg-white disabled:bg-gray-100"
                 />
                 <button
                   type="submit"
                   disabled={sendingChat || !chatInput.trim()}
-                  className="shrink-0 rounded-lg bg-gray-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="shrink-0 rounded-xl bg-blue-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   보내기
                 </button>
@@ -610,19 +610,19 @@ export default function StudentReviewPage() {
           </section>
 
           {/* S3-04 막힌 문제 사진 + S3-05 힌트 + S3-06 풀이 */}
-          <section className="space-y-4 rounded-2xl border border-gray-200 bg-white p-4">
+          <section className="space-y-4 rounded-3xl bg-white p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="text-sm font-bold text-gray-900">
                   막힌 문제 올리기
                 </h2>
-                <p className="mt-0.5 text-xs text-gray-500">
+                <p className="mt-0.5 text-xs text-gray-600">
                   jpg·png 사진, 파일당 10MB 이하 (0개~여러 개 가능)
                 </p>
               </div>
 
               {!isAlreadyEnded && (
-                <label className="cursor-pointer rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-800 hover:bg-gray-50">
+                <label className="cursor-pointer rounded-xl bg-gray-100 px-3 py-1.5 text-xs font-semibold text-gray-800 transition hover:bg-gray-200">
                   {uploading ? "올리는 중…" : "+ 문제 사진 올리기"}
                   <input
                     type="file"
@@ -671,7 +671,7 @@ export default function StudentReviewPage() {
                   return (
                     <article
                       key={problem.id}
-                      className="space-y-3 rounded-xl border border-gray-200 bg-gray-50 p-3.5"
+                      className="space-y-3 rounded-2xl bg-gray-50 p-3.5"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <h3 className="text-sm font-bold text-gray-900">
@@ -738,7 +738,7 @@ export default function StudentReviewPage() {
                             type="button"
                             disabled={!canViewHint}
                             onClick={() => handleRequestHint(problem)}
-                            className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-800 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400"
+                            className="rounded-xl bg-gray-100 px-3 py-1.5 text-xs font-semibold text-gray-800 transition hover:bg-gray-200 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-600"
                           >
                             {isLoadingHint
                               ? "힌트 만드는 중…"
@@ -751,7 +751,7 @@ export default function StudentReviewPage() {
                             type="button"
                             disabled={!canViewSolution}
                             onClick={() => handleRequestSolution(problem)}
-                            className="rounded-lg bg-violet-700 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-violet-800 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500"
+                            className="rounded-lg bg-violet-700 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-violet-800 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-600"
                           >
                             {isLoadingSolution
                               ? "풀이 만드는 중…"
@@ -761,7 +761,7 @@ export default function StudentReviewPage() {
                           </button>
 
                           {problem.hints_used < 3 && (
-                            <span className="text-[11px] text-gray-500">
+                            <span className="text-[11px] text-gray-600">
                               힌트 3단계를 모두 보면 풀이 보기가 열려요
                             </span>
                           )}
