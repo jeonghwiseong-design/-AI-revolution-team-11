@@ -328,13 +328,13 @@ export default function TeacherInsightPage() {
                 <table className="w-full min-w-[680px] border-collapse text-left text-sm">
                   <thead>
                     <tr className="border-b border-gray-200 text-xs font-semibold text-gray-600">
-                      <th className="py-2.5 pr-3">학생</th>
-                      <th className="px-3 py-2.5">계획</th>
-                      <th className="px-3 py-2.5">복습</th>
-                      <th className="px-3 py-2.5">회고</th>
-                      <th className="px-3 py-2.5">실행률</th>
-                      <th className="px-3 py-2.5">이해도</th>
-                      <th className="py-2.5 pl-3">선생님 코멘트</th>
+                      <th className="whitespace-nowrap py-2.5 pr-3">학생</th>
+                      <th className="whitespace-nowrap px-3 py-2.5">계획</th>
+                      <th className="whitespace-nowrap px-3 py-2.5">복습</th>
+                      <th className="whitespace-nowrap px-3 py-2.5">회고</th>
+                      <th className="whitespace-nowrap px-3 py-2.5">실행률</th>
+                      <th className="whitespace-nowrap px-3 py-2.5">이해도</th>
+                      <th className="whitespace-nowrap py-2.5 pl-3">선생님 코멘트</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100">
@@ -349,14 +349,14 @@ export default function TeacherInsightPage() {
                             <button
                               type="button"
                               onClick={() => handleOpenDetail(student)}
-                              className="font-semibold text-gray-900 underline hover:text-violet-700"
+                              className="whitespace-nowrap font-semibold text-gray-900 underline hover:text-violet-700"
                             >
                               {student.name}
                             </button>
                           </td>
                           <td className="px-3 py-3 text-xs">
                             <span
-                              className={`rounded px-2 py-0.5 font-medium ${
+                              className={`whitespace-nowrap rounded px-2 py-0.5 font-medium ${
                                 student.planned
                                   ? "bg-emerald-100 text-emerald-800"
                                   : "bg-gray-100 text-gray-600"
@@ -367,7 +367,7 @@ export default function TeacherInsightPage() {
                           </td>
                           <td className="px-3 py-3 text-xs">
                             <span
-                              className={`rounded px-2 py-0.5 font-medium ${
+                              className={`whitespace-nowrap rounded px-2 py-0.5 font-medium ${
                                 student.reviewed
                                   ? "bg-emerald-100 text-emerald-800"
                                   : "bg-gray-100 text-gray-600"
@@ -378,7 +378,7 @@ export default function TeacherInsightPage() {
                           </td>
                           <td className="px-3 py-3 text-xs">
                             <span
-                              className={`rounded px-2 py-0.5 font-medium ${
+                              className={`whitespace-nowrap rounded px-2 py-0.5 font-medium ${
                                 student.reflected
                                   ? "bg-emerald-100 text-emerald-800"
                                   : "bg-gray-100 text-gray-600"
@@ -518,7 +518,7 @@ export default function TeacherInsightPage() {
               <button
                 type="button"
                 onClick={handleCloseDetail}
-                className="rounded-xl bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700 transition hover:bg-gray-200"
+                className="shrink-0 whitespace-nowrap rounded-xl bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700 transition hover:bg-gray-200"
               >
                 닫기
               </button>
