@@ -1,20 +1,19 @@
 @import "tailwindcss";
 
+/*
+ * 이음은 밝은 화면 하나만 씁니다. 화면들에 dark: 스타일이 없어서, 기기 다크 모드를 따르면
+ * 바탕만 검게 바뀌고 글자가 안 보였습니다. color-scheme: light 로 브라우저 기본
+ * 입력칸·스크롤바도 밝게 맞춥니다.
+ */
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  color-scheme: light;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {
