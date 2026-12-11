@@ -162,7 +162,7 @@ export default function TeacherHomePage() {
               <button
                 type="button"
                 onClick={() => setSelectedLesson(null)}
-                className="rounded-xl bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700 transition hover:bg-gray-200"
+                className="shrink-0 whitespace-nowrap rounded-xl bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700 transition hover:bg-gray-200"
               >
                 닫기
               </button>
