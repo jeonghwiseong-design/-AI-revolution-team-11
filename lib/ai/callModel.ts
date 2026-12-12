@@ -4,7 +4,7 @@
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { AI_EFFORT } from "@/lib/ai/config";
-import { COMMON_RULES, passesSafetyFilter } from "@/lib/ai/rules";
+import { COMMON_RULES, passesSafetyFilter, stripMarkdown } from "@/lib/ai/rules";
 import type { ProblemImage } from "@/lib/ai/types";
 
 /**
@@ -123,7 +123,7 @@ export async function generateJson<O>({
   userContent.push({ type: "text", text: JSON.stringify(input) });
   const messages: Anthropic.MessageParam[] = [{ role: "user", content: userContent }];
 
-  // JSON 받기 → 모양 검사 → 유해 표현 거르기 → 틀리면 한 번 더(최대 2번).
+  // JSON 받기 → 마크다운 기호 걷기 → 모양 검사 → 유해 표현 거르기 → 틀리면 한 번 더(최대 2번).
   let unsafe = false;
   for (let attempt = 0; attempt < 2; attempt++) {
     const text = await callRaw(model, system, messages, maxTokens, outputSchema);
@@ -133,6 +133,8 @@ export async function generateJson<O>({
     } catch {
       continue;
     }
+    // 화면은 AI 글을 일반 글자로 보여 주므로 섞여 온 **·# 같은 기호를 걷어 낸다 (#115)
+    parsed = mapStrings(parsed, stripMarkdown);
     if (!validate(parsed)) continue;
     // 화면에 나갈 글(JSON 안의 모든 문자열 값)만 모아 검사한다. 걸리면 한 번 다시 요청.
     if (!passesSafetyFilter(collectStrings(parsed).join("\n"))) {
@@ -144,6 +146,16 @@ export async function generateJson<O>({
   // 명세서(§9)대로 서버 API 응답은 AI_ERROR 하나. 아래 문구는 로그용 구분이다.
   if (unsafe) throw new AiError("AI 답에 부적절한 내용이 있어 돌려줄 수 없어요.");
   throw new AiError("AI 응답 형식이 올바르지 않아요. 잠시 뒤 다시 시도해 주세요.");
+}
+
+/** JSON 값 안의 문자열 값마다 fn을 적용한 새 값을 만든다 (키 이름은 그대로) */
+function mapStrings(v: unknown, fn: (s: string) => string): unknown {
+  if (typeof v === "string") return fn(v);
+  if (Array.isArray(v)) return v.map((x) => mapStrings(x, fn));
+  if (v && typeof v === "object") {
+    return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, mapStrings(x, fn)]));
+  }
+  return v;
 }
 
 /** JSON 값 안의 문자열을 전부 모은다 (키 이름은 빼고 값만) */
