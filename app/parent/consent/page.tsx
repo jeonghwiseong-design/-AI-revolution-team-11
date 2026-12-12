@@ -4,7 +4,6 @@
 // 데이터는 @/lib/db(getChild, getConsentStatus)와 POST /api/parent-links, POST /api/consents만 사용합니다.
 
 import { useEffect, useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
 import { getChild, getConsentStatus } from "@/lib/db";
 import type { ApiResponse, ErrorCode } from "@/lib/api/response";
 import type { Profile } from "@/types/database";
@@ -22,7 +21,6 @@ function toParentLinkErrorMessage(code: ErrorCode, message: string): string {
 }
 
 export default function ParentConsentPage() {
-  const router = useRouter();
   const [step, setStep] = useState<Step>("loading");
   const [linkedChild, setLinkedChild] = useState<Pick<
     Profile,
@@ -69,8 +67,7 @@ export default function ParentConsentPage() {
 
         if (status.guardian_done) {
           // 학부모 필수 동의까지 완료된 상태면 학부모 홈(P2)으로 이동 (COM-02)
-          router.replace("/parent");
-          router.refresh();
+          window.location.replace("/parent");
           return;
         }
 
@@ -90,7 +87,7 @@ export default function ParentConsentPage() {
     return () => {
       active = false;
     };
-  }, [router]);
+  }, []);
 
   async function handleRetryConsentStatus() {
     if (!linkedChild) return;
@@ -99,8 +96,7 @@ export default function ParentConsentPage() {
     try {
       const status = await getConsentStatus(linkedChild.id);
       if (status.guardian_done) {
-        router.replace("/parent");
-        router.refresh();
+        window.location.replace("/parent");
         return;
       }
       setAiImprovementAgreed(status.ai_improvement === true);
@@ -197,8 +193,9 @@ export default function ParentConsentPage() {
       }
 
       // 학부모 동의 완료 후 P2(학부모 홈)로 이동 (COM-02, proxy.ts 연동)
-      router.replace("/parent");
-      router.refresh();
+      // #114: 머리글 Link가 동의 전에 미리 받아 둔 "/parent → /parent/consent" 이동 결과를 router.replace가 재사용해
+      // 이 화면에 머물렀음. 전체 새로고침으로 이동해 proxy.ts가 동의 후 상태로 다시 판단하게 함 (이 파일의 다른 이동도 같음)
+      window.location.replace("/parent");
     } catch {
       setErrorMessage("동의를 저장하지 못했어요. 잠시 후 다시 시도해 주세요");
     } finally {

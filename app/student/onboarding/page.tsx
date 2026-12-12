@@ -4,7 +4,6 @@
 // 데이터는 @/lib/db(getMyProfile, getConsentStatus)와 POST /api/consents만 사용합니다.
 
 import { useEffect, useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
 import { getConsentStatus, getMyProfile } from "@/lib/db";
 import type { ApiResponse } from "@/lib/api/response";
 import type { Profile } from "@/types/database";
@@ -12,7 +11,6 @@ import type { Profile } from "@/types/database";
 type Step = "loading" | "notice" | "consent" | "waiting";
 
 export default function StudentOnboardingPage() {
-  const router = useRouter();
   const [step, setStep] = useState<Step>("loading");
   const [profile, setProfile] = useState<Profile | null>(null);
   const [serviceAgreed, setServiceAgreed] = useState(false);
@@ -35,8 +33,7 @@ export default function StudentOnboardingPage() {
         setProfile(myProfile);
         if (status.unlocked) {
           // 학부모 동의까지 완료된 상태면 학생 홈(S0)으로 이동 (COM-02)
-          router.replace("/student");
-          router.refresh();
+          window.location.replace("/student");
           return;
         }
         // 본인 동의를 이미 마쳤으면 S1-03 대기 화면으로, 아니면 S1-01 AI 사용 고지부터 시작
@@ -54,7 +51,7 @@ export default function StudentOnboardingPage() {
     return () => {
       active = false;
     };
-  }, [router]);
+  }, []);
 
   async function handleConsentSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -95,8 +92,8 @@ export default function StudentOnboardingPage() {
       }
 
       if (body.data.unlocked) {
-        router.replace("/student");
-        router.refresh();
+        // #114: 머리글 Link가 미리 받아 둔 "/student → /student/onboarding" 이동 결과를 재사용하지 않도록 전체 새로고침으로 이동 (이 파일의 다른 이동도 같음)
+        window.location.replace("/student");
         return;
       }
 
@@ -117,8 +114,7 @@ export default function StudentOnboardingPage() {
     try {
       const status = await getConsentStatus(profile.id);
       if (status.unlocked) {
-        router.replace("/student");
-        router.refresh();
+        window.location.replace("/student");
         return;
       }
       setInfoMessage("아직 학부모 동의가 완료되지 않았어요");
