@@ -506,7 +506,8 @@ export default function TeacherInsightPage() {
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
         >
           <div className="max-h-[85vh] w-full max-w-lg space-y-4 overflow-y-auto rounded-3xl bg-white p-6 shadow-lg">
-            <div className="flex items-center justify-between gap-2 border-b border-gray-100 pb-3">
+            {/* #116 머리줄('닫기')을 스크롤 영역 위에 붙여 내용이 길어도 닫을 수 있게 함 */}
+            <div className="sticky -top-6 z-10 -mx-6 -mt-6 flex items-center justify-between gap-2 border-b border-gray-100 bg-white px-6 pb-3 pt-6">
               <div>
                 <h2 className="text-lg font-bold text-gray-900">
                   {selectedStudent.name} 학생 기록

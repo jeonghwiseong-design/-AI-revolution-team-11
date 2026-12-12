@@ -152,7 +152,14 @@ function ReviewHistoryBody({
       className="w-full space-y-5 rounded-3xl bg-white p-4 sm:p-5"
     >
       {/* 상단 제목 + 읽기 전용 안내 + 닫기(S4-05) */}
-      <div className="flex items-center justify-between gap-2 border-b border-gray-100 pb-3">
+      {/* #116 팝업(onClose 있음)에서는 머리줄을 스크롤 영역 위에 붙여 '닫기'가 스크롤로 사라지지 않게 함 */}
+      <div
+        className={`flex items-center justify-between gap-2 border-b border-gray-100 pb-3 ${
+          onClose
+            ? "sticky top-0 z-10 -mx-4 -mt-4 bg-white px-4 pt-4 sm:-mx-5 sm:-mt-5 sm:px-5 sm:pt-5"
+            : ""
+        }`}
+      >
         <div className="flex items-center gap-2">
           <h2 className="text-base font-bold text-gray-900">{title}</h2>
           <span className="rounded bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">
@@ -292,7 +299,7 @@ export default function ReviewHistory({
       }}
       className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 sm:items-center sm:p-4"
     >
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-2xl sm:rounded-2xl">
+      <div className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-t-2xl sm:rounded-2xl">
         <ReviewHistoryBody onClose={onClose} {...rest} />
       </div>
     </div>
